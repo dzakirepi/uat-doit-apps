@@ -9,60 +9,82 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-// MakeToken membuat JWT token baru yang berlaku selama 8 jam dengan claims sub (subject).
-func MakeToken(id int64) (string, error) {
-	secretKey := []byte(os.Getenv("JWT_SECRET"))
-	if len(secretKey) == 0 {
-		return "", errors.New("JWT_SECRET environment variable tidak boleh kosong")
+// ========================================
+// GENERATE JWT
+// ========================================
+
+func MakeToken(userID int64) (string, error) {
+
+	secret := os.Getenv("JWT_SECRET")
+
+	if len(secret) < 32 {
+		return "", errors.New("JWT secret tidak valid")
 	}
 
-	claims := jwt.MapClaims{
-		"sub": strconv.FormatInt(id, 10),
-		"exp": time.Now().Add(8 * time.Hour).Unix(),
-		"iat": time.Now().Unix(),
+	now := time.Now()
+
+	claims := jwt.RegisteredClaims{
+		Subject:  strconv.FormatInt(userID, 10),
+		Issuer:   "uat-management",
+		IssuedAt: jwt.NewNumericDate(now),
+		ExpiresAt: jwt.NewNumericDate(
+			now.Add(8 * time.Hour),
+		),
 	}
 
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString(secretKey)
+	token := jwt.NewWithClaims(
+		jwt.SigningMethodHS256,
+		claims,
+	)
+
+	return token.SignedString([]byte(secret))
 }
 
-// ParseToken memvalidasi string JWT token dan mengembalikan User ID yang tersimpan di dalamnya.
-func ParseToken(raw string) (int64, error) {
-	if raw == "" {
-		return 0, errors.New("token kosong")
+// ========================================
+// VALIDATE JWT
+// ========================================
+
+func ParseToken(tokenString string) (int64, error) {
+
+	secret := os.Getenv("JWT_SECRET")
+
+	if len(secret) < 32 {
+		return 0, errors.New("JWT secret tidak valid")
 	}
 
-	secretKey := []byte(os.Getenv("JWT_SECRET"))
+	token, err := jwt.ParseWithClaims(
+		tokenString,
+		&jwt.RegisteredClaims{},
+		func(token *jwt.Token) (interface{}, error) {
+			return []byte(secret), nil
+		},
+		jwt.WithValidMethods([]string{"HS256"}),
+		jwt.WithIssuer("uat-management"),
+		jwt.WithExpirationRequired(),
+	)
 
-	keyFunc := func(t *jwt.Token) (interface{}, error) {
-		// Validasi tipe signing method untuk mencegah alg: none attack
-		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, errors.New("metode signing token tidak valid")
-		}
-		return secretKey, nil
-	}
-
-	// Parsing token dengan pengamanan metode eksplisit bawaan jwt/v5
-	token, err := jwt.Parse(raw, keyFunc, jwt.WithValidMethods([]string{"HS256"}))
-	if err != nil || !token.Valid {
-		return 0, errors.New("token tidak valid atau kedaluwarsa")
-	}
-
-	claims, ok := token.Claims.(jwt.MapClaims)
-	if !ok {
-		return 0, errors.New("klaim token tidak valid")
-	}
-
-	// Mengambil subject menggunakan method bawaan jwt/v5 untuk performa & tipe data aman
-	subject, err := claims.GetSubject()
-	if err != nil || subject == "" {
-		return 0, errors.New("subject token tidak ditemukan")
-	}
-
-	// Konversi kembali subject string menjadi int64
-	userID, err := strconv.ParseInt(subject, 10, 64)
 	if err != nil {
-		return 0, errors.New("format user id di dalam token tidak valid")
+		return 0, err
+	}
+
+	if !token.Valid {
+		return 0, errors.New("Token tidak valid")
+	}
+
+	claims, ok := token.Claims.(*jwt.RegisteredClaims)
+
+	if !ok {
+		return 0, errors.New("Claims tidak valid")
+	}
+
+	userID, err := strconv.ParseInt(claims.Subject, 10, 64)
+
+	if err != nil {
+		return 0, errors.New("User ID tidak valid")
+	}
+
+	if userID <= 0 {
+		return 0, errors.New("User ID tidak valid")
 	}
 
 	return userID, nil
