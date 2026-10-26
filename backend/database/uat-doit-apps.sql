@@ -1,0 +1,1259 @@
+/*
+ Navicat Premium Dump SQL
+
+ Source Server         : localhost
+ Source Server Type    : PostgreSQL
+ Source Server Version : 160003 (160003)
+ Source Host           : localhost:5432
+ Source Catalog        : uat-doit-apps
+ Source Schema         : public
+
+ Target Server Type    : PostgreSQL
+ Target Server Version : 160003 (160003)
+ File Encoding         : 65001
+
+ Date: 26/10/2026 14:29:06
+*/
+
+
+-- ----------------------------
+-- Sequence structure for mst_customer_customer_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."mst_customer_customer_id_seq";
+CREATE SEQUENCE "public"."mst_customer_customer_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for mst_employee_employee_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."mst_employee_employee_id_seq";
+CREATE SEQUENCE "public"."mst_employee_employee_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for mst_menu_menu_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."mst_menu_menu_id_seq";
+CREATE SEQUENCE "public"."mst_menu_menu_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for mst_module_module_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."mst_module_module_id_seq";
+CREATE SEQUENCE "public"."mst_module_module_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for mst_project_project_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."mst_project_project_id_seq";
+CREATE SEQUENCE "public"."mst_project_project_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for mst_role_role_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."mst_role_role_id_seq";
+CREATE SEQUENCE "public"."mst_role_role_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for mst_test_scenario_scenario_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."mst_test_scenario_scenario_id_seq";
+CREATE SEQUENCE "public"."mst_test_scenario_scenario_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for mst_test_step_step_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."mst_test_step_step_id_seq";
+CREATE SEQUENCE "public"."mst_test_step_step_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for mst_user_user_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."mst_user_user_id_seq";
+CREATE SEQUENCE "public"."mst_user_user_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for uat_approval_approval_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."uat_approval_approval_id_seq";
+CREATE SEQUENCE "public"."uat_approval_approval_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for uat_detail_detail_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."uat_detail_detail_id_seq";
+CREATE SEQUENCE "public"."uat_detail_detail_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for uat_header_uat_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."uat_header_uat_id_seq";
+CREATE SEQUENCE "public"."uat_header_uat_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for uat_issue_link_issue_link_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."uat_issue_link_issue_link_id_seq";
+CREATE SEQUENCE "public"."uat_issue_link_issue_link_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for uat_test_evidence_evidence_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."uat_test_evidence_evidence_id_seq";
+CREATE SEQUENCE "public"."uat_test_evidence_evidence_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for uat_test_execution_execution_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."uat_test_execution_execution_id_seq";
+CREATE SEQUENCE "public"."uat_test_execution_execution_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Table structure for mst_customer
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."mst_customer";
+CREATE TABLE "public"."mst_customer" (
+  "customer_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "customer_code" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "customer_name" varchar(200) COLLATE "pg_catalog"."default" NOT NULL,
+  "address" text COLLATE "pg_catalog"."default",
+  "pic_name" varchar(150) COLLATE "pg_catalog"."default",
+  "email" varchar(200) COLLATE "pg_catalog"."default",
+  "is_active" bool NOT NULL DEFAULT true,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of mst_customer
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for mst_employee
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."mst_employee";
+CREATE TABLE "public"."mst_employee" (
+  "employee_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "employee_code" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
+  "employee_name" varchar(150) COLLATE "pg_catalog"."default" NOT NULL,
+  "department" varchar(100) COLLATE "pg_catalog"."default",
+  "email" varchar(200) COLLATE "pg_catalog"."default",
+  "is_active" bool NOT NULL DEFAULT true,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of mst_employee
+-- ----------------------------
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (1, 'repi', 'Dzaki Repi Nugroho', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (2, 'rangga', 'Rangga Adam', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (3, 'zidan', 'Dariaz Zidane', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (4, 'reza', 'Muh Reza Fahlevi', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (5, 'ricky', 'Yusuf Ricky Carel', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (6, 'irsyad', 'Irsyad Djamaludin', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (7, 'gingin', 'Ginulur Rahayu', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (8, 'ressa', 'Ressa Septian', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (9, 'erlang', 'Erlangga Juni', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (10, 'athar', 'Athar Fauzan', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (11, 'kamal', 'Mustofa Kamal', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (12, 'zaenal', 'Zaenal Arifin', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (13, 'akbar', 'Aulia Akbar', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (14, 'adi', 'Adi Panarimo', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (15, 'andin', 'Andini', NULL, NULL, 't', '2026-10-25 20:28:06.658033-07', '2026-10-25 20:28:06.658033-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (16, 'nesa', 'Nessa', NULL, NULL, 't', '2026-10-25 20:28:16.920006-07', '2026-10-25 20:28:16.920006-07');
+
+-- ----------------------------
+-- Table structure for mst_menu
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."mst_menu";
+CREATE TABLE "public"."mst_menu" (
+  "menu_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "parent_id" int8,
+  "menu_code" varchar(80) COLLATE "pg_catalog"."default" NOT NULL,
+  "menu_name" varchar(120) COLLATE "pg_catalog"."default" NOT NULL,
+  "menu_path" varchar(200) COLLATE "pg_catalog"."default",
+  "icon" varchar(100) COLLATE "pg_catalog"."default",
+  "sort_order" int4 NOT NULL DEFAULT 0,
+  "is_active" bool NOT NULL DEFAULT true,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of mst_menu
+-- ----------------------------
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (1, NULL, 'DASHBOARD', 'Dashboard', '/dashboard', 'LayoutDashboard', 1, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (2, NULL, 'UAT_MANAGEMENT', 'UAT Management', NULL, 'ClipboardCheck', 2, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (3, NULL, 'TEST_MANAGEMENT', 'Test Management', NULL, 'ListChecks', 3, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (4, NULL, 'ISSUE_MANAGEMENT', 'Issue Management', NULL, 'Bug', 4, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (5, NULL, 'REPORTS', 'Reports', NULL, 'FileText', 5, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (6, NULL, 'MASTER_DATA', 'Master Data', NULL, 'Database', 6, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (7, 2, 'UAT_APPROVAL', 'UAT Approval', '/uat/approval', 'CheckCircle', 4, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (8, 2, 'EXTERNAL_UAT', 'External UAT', '/uat/external', 'ClipboardCheck', 3, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (9, 2, 'INTERNAL_UAT', 'Internal UAT', '/uat/internal', 'ClipboardCheck', 2, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (10, 2, 'UAT_LIST', 'UAT List', '/uat/list', 'List', 1, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (11, 3, 'TEST_RESULT', 'Test Result', '/test/result', 'ClipboardList', 2, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (12, 3, 'TEST_CASE', 'Test Case', '/test/case', 'ListChecks', 1, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (13, 4, 'ISSUE_INTEGRATION', 'Issue Integration', '/issue/integration', 'Bug', 1, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (14, 5, 'UAT_REPORT', 'UAT Report', '/reports/uat', 'FileText', 1, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (15, 6, 'MENU', 'Master Menu', '/master/menu', 'Menu', 9, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (16, 6, 'ROLE', 'Master Role', '/master/role', 'Shield', 8, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (17, 6, 'USER', 'Master User', '/master/user', 'UserRound', 7, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (18, 6, 'EMPLOYEE', 'Master Employee', '/master/employee', 'Users', 6, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (19, 6, 'STEP', 'Master Test Steps', '/master/step', 'ListOrdered', 5, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (20, 6, 'SCENARIO', 'Master Test Scenario', '/master/scenario', 'ListChecks', 4, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (21, 6, 'MODULE', 'Master Module', '/master/module', 'Boxes', 3, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (22, 6, 'PROJECT', 'Master Project', '/master/project', 'Folder', 2, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (23, 6, 'CUSTOMER', 'Master Customer', '/master/customer', 'Building', 1, 't', '2026-10-25 20:22:45.29106-07');
+
+-- ----------------------------
+-- Table structure for mst_module
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."mst_module";
+CREATE TABLE "public"."mst_module" (
+  "module_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "module_code" varchar(60) COLLATE "pg_catalog"."default" NOT NULL,
+  "module_name" varchar(200) COLLATE "pg_catalog"."default" NOT NULL,
+  "description" text COLLATE "pg_catalog"."default",
+  "is_active" bool NOT NULL DEFAULT true,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of mst_module
+-- ----------------------------
+INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (1, 'LOGIN', 'Login', NULL, 't', '2026-10-25 20:22:45.29106-07', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (2, 'DASHBOARD', 'Dashboard', NULL, 't', '2026-10-25 20:22:45.29106-07', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (3, 'MASTER_DATA', 'Master Data', NULL, 't', '2026-10-25 20:22:45.29106-07', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (4, 'TRANSACTION', 'Transaction', NULL, 't', '2026-10-25 20:22:45.29106-07', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (5, 'REPORT', 'Report', NULL, 't', '2026-10-25 20:22:45.29106-07', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (6, 'APPROVAL', 'Approval', NULL, 't', '2026-10-25 20:22:45.29106-07', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (7, 'SETTINGS', 'Settings', NULL, 't', '2026-10-25 20:22:45.29106-07', '2026-10-25 20:22:45.29106-07');
+
+-- ----------------------------
+-- Table structure for mst_project
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."mst_project";
+CREATE TABLE "public"."mst_project" (
+  "project_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "customer_id" int8 NOT NULL,
+  "project_code" varchar(60) COLLATE "pg_catalog"."default" NOT NULL,
+  "project_name" varchar(200) COLLATE "pg_catalog"."default" NOT NULL,
+  "description" text COLLATE "pg_catalog"."default",
+  "start_date" date,
+  "end_date" date,
+  "is_active" bool NOT NULL DEFAULT true,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of mst_project
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for mst_role
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."mst_role";
+CREATE TABLE "public"."mst_role" (
+  "role_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "role_code" varchar(30) COLLATE "pg_catalog"."default" NOT NULL,
+  "role_name" varchar(100) COLLATE "pg_catalog"."default" NOT NULL,
+  "allow_self_approval" bool NOT NULL DEFAULT false,
+  "is_active" bool NOT NULL DEFAULT true,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of mst_role
+-- ----------------------------
+INSERT INTO "public"."mst_role" OVERRIDING SYSTEM VALUE VALUES (1, 'TESTER', 'Tester', 'f', 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_role" OVERRIDING SYSTEM VALUE VALUES (2, 'APPROVER', 'Approver', 't', 't', '2026-10-25 20:22:45.29106-07');
+
+-- ----------------------------
+-- Table structure for mst_role_menu
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."mst_role_menu";
+CREATE TABLE "public"."mst_role_menu" (
+  "role_id" int8 NOT NULL,
+  "menu_id" int8 NOT NULL,
+  "can_view" bool NOT NULL DEFAULT false,
+  "can_create" bool NOT NULL DEFAULT false,
+  "can_update" bool NOT NULL DEFAULT false,
+  "can_delete" bool NOT NULL DEFAULT false,
+  "can_approve" bool NOT NULL DEFAULT false,
+  "can_reject" bool NOT NULL DEFAULT false,
+  "can_request_revision" bool NOT NULL DEFAULT false
+)
+;
+
+-- ----------------------------
+-- Records of mst_role_menu
+-- ----------------------------
+INSERT INTO "public"."mst_role_menu" VALUES (1, 1, 't', 't', 't', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 2, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 3, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 4, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 5, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 6, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 8, 't', 't', 't', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 9, 't', 't', 't', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 10, 't', 't', 't', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 11, 't', 't', 't', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 12, 't', 't', 't', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 13, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 14, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 18, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 19, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 20, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 21, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 22, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 23, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 1, 't', 't', 't', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 2, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 3, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 4, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 5, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 6, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 7, 't', 'f', 'f', 'f', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 8, 't', 't', 't', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 9, 't', 't', 't', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 10, 't', 't', 't', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 11, 't', 't', 't', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 12, 't', 't', 't', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 13, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 14, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 15, 't', 't', 't', 't', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 16, 't', 't', 't', 't', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 17, 't', 't', 't', 't', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 18, 't', 't', 't', 't', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 19, 't', 't', 't', 't', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 20, 't', 't', 't', 't', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 21, 't', 't', 't', 't', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 22, 't', 't', 't', 't', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 23, 't', 't', 't', 't', 'f', 'f', 'f');
+
+-- ----------------------------
+-- Table structure for mst_scenario_step
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."mst_scenario_step";
+CREATE TABLE "public"."mst_scenario_step" (
+  "scenario_id" int8 NOT NULL,
+  "step_id" int8 NOT NULL,
+  "step_order" int4 NOT NULL
+)
+;
+
+-- ----------------------------
+-- Records of mst_scenario_step
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for mst_test_scenario
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."mst_test_scenario";
+CREATE TABLE "public"."mst_test_scenario" (
+  "scenario_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "scenario_name" varchar(250) COLLATE "pg_catalog"."default" NOT NULL,
+  "description" text COLLATE "pg_catalog"."default",
+  "is_active" bool NOT NULL DEFAULT true,
+  "created_by" int8,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of mst_test_scenario
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for mst_test_step
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."mst_test_step";
+CREATE TABLE "public"."mst_test_step" (
+  "step_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "step_description" text COLLATE "pg_catalog"."default" NOT NULL,
+  "is_active" bool NOT NULL DEFAULT true,
+  "created_by" int8,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of mst_test_step
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for mst_user
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."mst_user";
+CREATE TABLE "public"."mst_user" (
+  "user_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "employee_id" int8 NOT NULL,
+  "role_id" int8 NOT NULL,
+  "username" varchar(100) COLLATE "pg_catalog"."default" NOT NULL,
+  "password_hash" text COLLATE "pg_catalog"."default" NOT NULL,
+  "is_active" bool NOT NULL DEFAULT true,
+  "last_login_at" timestamptz(6),
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of mst_user
+-- ----------------------------
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (1, 13, 1, 'akbar', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (2, 12, 1, 'zaenal', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (3, 11, 1, 'kamal', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (4, 10, 1, 'athar', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (5, 9, 1, 'erlang', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (6, 8, 1, 'ressa', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (7, 3, 1, 'zidan', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (9, 14, 2, 'adi', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (10, 7, 2, 'gingin', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (11, 6, 2, 'irsyad', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (12, 5, 2, 'ricky', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (13, 4, 2, 'reza', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (14, 2, 2, 'rangga', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (17, 15, 1, 'andin', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:29:05.917378-07', '2026-10-25 20:29:05.917378-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (18, 16, 1, 'nesa', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:29:14.852914-07', '2026-10-25 20:29:14.852914-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (8, 1, 1, 'repi', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-10-25 23:50:59.756114-07', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+
+-- ----------------------------
+-- Table structure for sys_document_counter
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."sys_document_counter";
+CREATE TABLE "public"."sys_document_counter" (
+  "document_type" varchar(10) COLLATE "pg_catalog"."default" NOT NULL,
+  "document_year" int4 NOT NULL,
+  "last_number" int8 NOT NULL DEFAULT 0
+)
+;
+
+-- ----------------------------
+-- Records of sys_document_counter
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for uat_approval
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."uat_approval";
+CREATE TABLE "public"."uat_approval" (
+  "approval_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "uat_id" int8 NOT NULL,
+  "decision" varchar(25) COLLATE "pg_catalog"."default" NOT NULL,
+  "approval_by" int8 NOT NULL,
+  "approval_notes" text COLLATE "pg_catalog"."default",
+  "decided_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of uat_approval
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for uat_detail
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."uat_detail";
+CREATE TABLE "public"."uat_detail" (
+  "detail_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "uat_id" int8 NOT NULL,
+  "line_no" int4 NOT NULL,
+  "module_id" int8,
+  "module_name_manual" varchar(200) COLLATE "pg_catalog"."default",
+  "scenario_id" int8,
+  "scenario_name_snapshot" text COLLATE "pg_catalog"."default" NOT NULL,
+  "test_steps_snapshot" text COLLATE "pg_catalog"."default" NOT NULL,
+  "expected_result" text COLLATE "pg_catalog"."default",
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of uat_detail
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for uat_header
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."uat_header";
+CREATE TABLE "public"."uat_header" (
+  "uat_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "uat_no" varchar(40) COLLATE "pg_catalog"."default" NOT NULL,
+  "uat_type" varchar(10) COLLATE "pg_catalog"."default" NOT NULL,
+  "source_uat_id" int8,
+  "customer_id" int8 NOT NULL,
+  "project_id" int8 NOT NULL,
+  "pic_employee_id" int8,
+  "document_date" date NOT NULL DEFAULT CURRENT_DATE,
+  "status" varchar(30) COLLATE "pg_catalog"."default" NOT NULL DEFAULT 'DRAFT'::character varying,
+  "notes" text COLLATE "pg_catalog"."default",
+  "created_by" int8 NOT NULL,
+  "updated_by" int8,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of uat_header
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for uat_issue_link
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."uat_issue_link";
+CREATE TABLE "public"."uat_issue_link" (
+  "issue_link_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "execution_id" int8 NOT NULL,
+  "external_system" varchar(100) COLLATE "pg_catalog"."default" NOT NULL,
+  "external_issue_key" varchar(150) COLLATE "pg_catalog"."default" NOT NULL,
+  "external_issue_url" text COLLATE "pg_catalog"."default",
+  "linked_by" int8 NOT NULL,
+  "linked_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of uat_issue_link
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for uat_test_evidence
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."uat_test_evidence";
+CREATE TABLE "public"."uat_test_evidence" (
+  "evidence_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "execution_id" int8 NOT NULL,
+  "original_file_name" varchar(255) COLLATE "pg_catalog"."default" NOT NULL,
+  "storage_key" text COLLATE "pg_catalog"."default" NOT NULL,
+  "mime_type" varchar(120) COLLATE "pg_catalog"."default",
+  "file_size_bytes" int8,
+  "uploaded_by" int8 NOT NULL,
+  "uploaded_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of uat_test_evidence
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for uat_test_execution
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."uat_test_execution";
+CREATE TABLE "public"."uat_test_execution" (
+  "execution_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "detail_id" int8 NOT NULL,
+  "attempt_no" int4 NOT NULL,
+  "result" varchar(15) COLLATE "pg_catalog"."default" NOT NULL,
+  "testing_by_employee_id" int8 NOT NULL,
+  "testing_date" date NOT NULL DEFAULT CURRENT_DATE,
+  "remark" text COLLATE "pg_catalog"."default",
+  "executed_by_user_id" int8 NOT NULL,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of uat_test_execution
+-- ----------------------------
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."mst_customer_customer_id_seq"
+OWNED BY "public"."mst_customer"."customer_id";
+SELECT setval('"public"."mst_customer_customer_id_seq"', 1, false);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."mst_employee_employee_id_seq"
+OWNED BY "public"."mst_employee"."employee_id";
+SELECT setval('"public"."mst_employee_employee_id_seq"', 16, true);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."mst_menu_menu_id_seq"
+OWNED BY "public"."mst_menu"."menu_id";
+SELECT setval('"public"."mst_menu_menu_id_seq"', 23, true);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."mst_module_module_id_seq"
+OWNED BY "public"."mst_module"."module_id";
+SELECT setval('"public"."mst_module_module_id_seq"', 7, true);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."mst_project_project_id_seq"
+OWNED BY "public"."mst_project"."project_id";
+SELECT setval('"public"."mst_project_project_id_seq"', 1, false);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."mst_role_role_id_seq"
+OWNED BY "public"."mst_role"."role_id";
+SELECT setval('"public"."mst_role_role_id_seq"', 2, true);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."mst_test_scenario_scenario_id_seq"
+OWNED BY "public"."mst_test_scenario"."scenario_id";
+SELECT setval('"public"."mst_test_scenario_scenario_id_seq"', 1, false);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."mst_test_step_step_id_seq"
+OWNED BY "public"."mst_test_step"."step_id";
+SELECT setval('"public"."mst_test_step_step_id_seq"', 1, false);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."mst_user_user_id_seq"
+OWNED BY "public"."mst_user"."user_id";
+SELECT setval('"public"."mst_user_user_id_seq"', 18, true);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."uat_approval_approval_id_seq"
+OWNED BY "public"."uat_approval"."approval_id";
+SELECT setval('"public"."uat_approval_approval_id_seq"', 1, false);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."uat_detail_detail_id_seq"
+OWNED BY "public"."uat_detail"."detail_id";
+SELECT setval('"public"."uat_detail_detail_id_seq"', 1, false);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."uat_header_uat_id_seq"
+OWNED BY "public"."uat_header"."uat_id";
+SELECT setval('"public"."uat_header_uat_id_seq"', 1, false);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."uat_issue_link_issue_link_id_seq"
+OWNED BY "public"."uat_issue_link"."issue_link_id";
+SELECT setval('"public"."uat_issue_link_issue_link_id_seq"', 1, false);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."uat_test_evidence_evidence_id_seq"
+OWNED BY "public"."uat_test_evidence"."evidence_id";
+SELECT setval('"public"."uat_test_evidence_evidence_id_seq"', 1, false);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."uat_test_execution_execution_id_seq"
+OWNED BY "public"."uat_test_execution"."execution_id";
+SELECT setval('"public"."uat_test_execution_execution_id_seq"', 1, false);
+
+-- ----------------------------
+-- Auto increment value for mst_customer
+-- ----------------------------
+SELECT setval('"public"."mst_customer_customer_id_seq"', 1, false);
+
+-- ----------------------------
+-- Uniques structure for table mst_customer
+-- ----------------------------
+ALTER TABLE "public"."mst_customer" ADD CONSTRAINT "mst_customer_customer_code_key" UNIQUE ("customer_code");
+
+-- ----------------------------
+-- Primary Key structure for table mst_customer
+-- ----------------------------
+ALTER TABLE "public"."mst_customer" ADD CONSTRAINT "mst_customer_pkey" PRIMARY KEY ("customer_id");
+
+-- ----------------------------
+-- Auto increment value for mst_employee
+-- ----------------------------
+SELECT setval('"public"."mst_employee_employee_id_seq"', 16, true);
+
+-- ----------------------------
+-- Uniques structure for table mst_employee
+-- ----------------------------
+ALTER TABLE "public"."mst_employee" ADD CONSTRAINT "mst_employee_employee_code_key" UNIQUE ("employee_code");
+
+-- ----------------------------
+-- Primary Key structure for table mst_employee
+-- ----------------------------
+ALTER TABLE "public"."mst_employee" ADD CONSTRAINT "mst_employee_pkey" PRIMARY KEY ("employee_id");
+
+-- ----------------------------
+-- Auto increment value for mst_menu
+-- ----------------------------
+SELECT setval('"public"."mst_menu_menu_id_seq"', 23, true);
+
+-- ----------------------------
+-- Uniques structure for table mst_menu
+-- ----------------------------
+ALTER TABLE "public"."mst_menu" ADD CONSTRAINT "mst_menu_menu_code_key" UNIQUE ("menu_code");
+
+-- ----------------------------
+-- Checks structure for table mst_menu
+-- ----------------------------
+ALTER TABLE "public"."mst_menu" ADD CONSTRAINT "chk_menu_not_self" CHECK (parent_id IS NULL OR parent_id <> menu_id);
+
+-- ----------------------------
+-- Primary Key structure for table mst_menu
+-- ----------------------------
+ALTER TABLE "public"."mst_menu" ADD CONSTRAINT "mst_menu_pkey" PRIMARY KEY ("menu_id");
+
+-- ----------------------------
+-- Auto increment value for mst_module
+-- ----------------------------
+SELECT setval('"public"."mst_module_module_id_seq"', 7, true);
+
+-- ----------------------------
+-- Uniques structure for table mst_module
+-- ----------------------------
+ALTER TABLE "public"."mst_module" ADD CONSTRAINT "mst_module_module_code_key" UNIQUE ("module_code");
+
+-- ----------------------------
+-- Primary Key structure for table mst_module
+-- ----------------------------
+ALTER TABLE "public"."mst_module" ADD CONSTRAINT "mst_module_pkey" PRIMARY KEY ("module_id");
+
+-- ----------------------------
+-- Auto increment value for mst_project
+-- ----------------------------
+SELECT setval('"public"."mst_project_project_id_seq"', 1, false);
+
+-- ----------------------------
+-- Indexes structure for table mst_project
+-- ----------------------------
+CREATE INDEX "idx_project_customer" ON "public"."mst_project" USING btree (
+  "customer_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
+CREATE UNIQUE INDEX "uq_project_customer_name_active" ON "public"."mst_project" USING btree (
+  "customer_id" "pg_catalog"."int8_ops" ASC NULLS LAST,
+  lower(TRIM(BOTH FROM project_name)) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+) WHERE is_active;
+
+-- ----------------------------
+-- Uniques structure for table mst_project
+-- ----------------------------
+ALTER TABLE "public"."mst_project" ADD CONSTRAINT "mst_project_project_code_key" UNIQUE ("project_code");
+ALTER TABLE "public"."mst_project" ADD CONSTRAINT "mst_project_project_id_customer_id_key" UNIQUE ("project_id", "customer_id");
+
+-- ----------------------------
+-- Checks structure for table mst_project
+-- ----------------------------
+ALTER TABLE "public"."mst_project" ADD CONSTRAINT "chk_project_dates" CHECK (end_date IS NULL OR start_date IS NULL OR end_date >= start_date);
+
+-- ----------------------------
+-- Primary Key structure for table mst_project
+-- ----------------------------
+ALTER TABLE "public"."mst_project" ADD CONSTRAINT "mst_project_pkey" PRIMARY KEY ("project_id");
+
+-- ----------------------------
+-- Auto increment value for mst_role
+-- ----------------------------
+SELECT setval('"public"."mst_role_role_id_seq"', 2, true);
+
+-- ----------------------------
+-- Uniques structure for table mst_role
+-- ----------------------------
+ALTER TABLE "public"."mst_role" ADD CONSTRAINT "mst_role_role_code_key" UNIQUE ("role_code");
+
+-- ----------------------------
+-- Primary Key structure for table mst_role
+-- ----------------------------
+ALTER TABLE "public"."mst_role" ADD CONSTRAINT "mst_role_pkey" PRIMARY KEY ("role_id");
+
+-- ----------------------------
+-- Primary Key structure for table mst_role_menu
+-- ----------------------------
+ALTER TABLE "public"."mst_role_menu" ADD CONSTRAINT "mst_role_menu_pkey" PRIMARY KEY ("role_id", "menu_id");
+
+-- ----------------------------
+-- Uniques structure for table mst_scenario_step
+-- ----------------------------
+ALTER TABLE "public"."mst_scenario_step" ADD CONSTRAINT "mst_scenario_step_scenario_id_step_id_key" UNIQUE ("scenario_id", "step_id");
+
+-- ----------------------------
+-- Checks structure for table mst_scenario_step
+-- ----------------------------
+ALTER TABLE "public"."mst_scenario_step" ADD CONSTRAINT "mst_scenario_step_step_order_check" CHECK (step_order > 0);
+
+-- ----------------------------
+-- Primary Key structure for table mst_scenario_step
+-- ----------------------------
+ALTER TABLE "public"."mst_scenario_step" ADD CONSTRAINT "mst_scenario_step_pkey" PRIMARY KEY ("scenario_id", "step_order");
+
+-- ----------------------------
+-- Auto increment value for mst_test_scenario
+-- ----------------------------
+SELECT setval('"public"."mst_test_scenario_scenario_id_seq"', 1, false);
+
+-- ----------------------------
+-- Indexes structure for table mst_test_scenario
+-- ----------------------------
+CREATE UNIQUE INDEX "uq_scenario_name" ON "public"."mst_test_scenario" USING btree (
+  lower(TRIM(BOTH FROM scenario_name)) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table mst_test_scenario
+-- ----------------------------
+ALTER TABLE "public"."mst_test_scenario" ADD CONSTRAINT "mst_test_scenario_pkey" PRIMARY KEY ("scenario_id");
+
+-- ----------------------------
+-- Auto increment value for mst_test_step
+-- ----------------------------
+SELECT setval('"public"."mst_test_step_step_id_seq"', 1, false);
+
+-- ----------------------------
+-- Indexes structure for table mst_test_step
+-- ----------------------------
+CREATE UNIQUE INDEX "uq_step_description" ON "public"."mst_test_step" USING btree (
+  lower(TRIM(BOTH FROM step_description)) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table mst_test_step
+-- ----------------------------
+ALTER TABLE "public"."mst_test_step" ADD CONSTRAINT "mst_test_step_pkey" PRIMARY KEY ("step_id");
+
+-- ----------------------------
+-- Auto increment value for mst_user
+-- ----------------------------
+SELECT setval('"public"."mst_user_user_id_seq"', 18, true);
+
+-- ----------------------------
+-- Uniques structure for table mst_user
+-- ----------------------------
+ALTER TABLE "public"."mst_user" ADD CONSTRAINT "mst_user_employee_id_key" UNIQUE ("employee_id");
+ALTER TABLE "public"."mst_user" ADD CONSTRAINT "mst_user_username_key" UNIQUE ("username");
+
+-- ----------------------------
+-- Primary Key structure for table mst_user
+-- ----------------------------
+ALTER TABLE "public"."mst_user" ADD CONSTRAINT "mst_user_pkey" PRIMARY KEY ("user_id");
+
+-- ----------------------------
+-- Checks structure for table sys_document_counter
+-- ----------------------------
+ALTER TABLE "public"."sys_document_counter" ADD CONSTRAINT "sys_document_counter_document_type_check" CHECK (document_type::text = ANY (ARRAY['INTERNAL'::character varying, 'EXTERNAL'::character varying]::text[]));
+ALTER TABLE "public"."sys_document_counter" ADD CONSTRAINT "sys_document_counter_document_year_check" CHECK (document_year >= 2000 AND document_year <= 9999);
+ALTER TABLE "public"."sys_document_counter" ADD CONSTRAINT "sys_document_counter_last_number_check" CHECK (last_number >= 0);
+
+-- ----------------------------
+-- Primary Key structure for table sys_document_counter
+-- ----------------------------
+ALTER TABLE "public"."sys_document_counter" ADD CONSTRAINT "sys_document_counter_pkey" PRIMARY KEY ("document_type", "document_year");
+
+-- ----------------------------
+-- Auto increment value for uat_approval
+-- ----------------------------
+SELECT setval('"public"."uat_approval_approval_id_seq"', 1, false);
+
+-- ----------------------------
+-- Indexes structure for table uat_approval
+-- ----------------------------
+CREATE INDEX "idx_approval_uat" ON "public"."uat_approval" USING btree (
+  "uat_id" "pg_catalog"."int8_ops" ASC NULLS LAST,
+  "decided_at" "pg_catalog"."timestamptz_ops" DESC NULLS FIRST
+);
+
+-- ----------------------------
+-- Checks structure for table uat_approval
+-- ----------------------------
+ALTER TABLE "public"."uat_approval" ADD CONSTRAINT "uat_approval_decision_check" CHECK (decision::text = ANY (ARRAY['APPROVED'::character varying, 'REJECTED'::character varying, 'REVISION_REQUESTED'::character varying]::text[]));
+
+-- ----------------------------
+-- Primary Key structure for table uat_approval
+-- ----------------------------
+ALTER TABLE "public"."uat_approval" ADD CONSTRAINT "uat_approval_pkey" PRIMARY KEY ("approval_id");
+
+-- ----------------------------
+-- Auto increment value for uat_detail
+-- ----------------------------
+SELECT setval('"public"."uat_detail_detail_id_seq"', 1, false);
+
+-- ----------------------------
+-- Indexes structure for table uat_detail
+-- ----------------------------
+CREATE INDEX "idx_uat_detail_header" ON "public"."uat_detail" USING btree (
+  "uat_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Uniques structure for table uat_detail
+-- ----------------------------
+ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "uat_detail_uat_id_line_no_key" UNIQUE ("uat_id", "line_no");
+
+-- ----------------------------
+-- Checks structure for table uat_detail
+-- ----------------------------
+ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "chk_detail_module_choice" CHECK (module_id IS NOT NULL AND NULLIF(btrim(module_name_manual::text), ''::text) IS NULL OR module_id IS NULL AND NULLIF(btrim(module_name_manual::text), ''::text) IS NOT NULL);
+ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "uat_detail_line_no_check" CHECK (line_no > 0);
+
+-- ----------------------------
+-- Primary Key structure for table uat_detail
+-- ----------------------------
+ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "uat_detail_pkey" PRIMARY KEY ("detail_id");
+
+-- ----------------------------
+-- Auto increment value for uat_header
+-- ----------------------------
+SELECT setval('"public"."uat_header_uat_id_seq"', 1, false);
+
+-- ----------------------------
+-- Indexes structure for table uat_header
+-- ----------------------------
+CREATE INDEX "idx_uat_project" ON "public"."uat_header" USING btree (
+  "project_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
+CREATE INDEX "idx_uat_source" ON "public"."uat_header" USING btree (
+  "source_uat_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
+CREATE INDEX "idx_uat_status" ON "public"."uat_header" USING btree (
+  "status" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Uniques structure for table uat_header
+-- ----------------------------
+ALTER TABLE "public"."uat_header" ADD CONSTRAINT "uat_header_uat_no_key" UNIQUE ("uat_no");
+
+-- ----------------------------
+-- Checks structure for table uat_header
+-- ----------------------------
+ALTER TABLE "public"."uat_header" ADD CONSTRAINT "chk_source_only_external" CHECK (uat_type::text = 'EXTERNAL'::text OR source_uat_id IS NULL);
+ALTER TABLE "public"."uat_header" ADD CONSTRAINT "chk_source_not_self" CHECK (source_uat_id IS NULL OR source_uat_id <> uat_id);
+ALTER TABLE "public"."uat_header" ADD CONSTRAINT "uat_header_uat_type_check" CHECK (uat_type::text = ANY (ARRAY['INTERNAL'::character varying, 'EXTERNAL'::character varying]::text[]));
+ALTER TABLE "public"."uat_header" ADD CONSTRAINT "uat_header_status_check" CHECK (status::text = ANY (ARRAY['DRAFT'::character varying, 'IN_PROGRESS'::character varying, 'WAITING_APPROVAL'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'REVISION_REQUESTED'::character varying]::text[]));
+
+-- ----------------------------
+-- Primary Key structure for table uat_header
+-- ----------------------------
+ALTER TABLE "public"."uat_header" ADD CONSTRAINT "uat_header_pkey" PRIMARY KEY ("uat_id");
+
+-- ----------------------------
+-- Auto increment value for uat_issue_link
+-- ----------------------------
+SELECT setval('"public"."uat_issue_link_issue_link_id_seq"', 1, false);
+
+-- ----------------------------
+-- Uniques structure for table uat_issue_link
+-- ----------------------------
+ALTER TABLE "public"."uat_issue_link" ADD CONSTRAINT "uat_issue_link_execution_id_external_system_external_issue__key" UNIQUE ("execution_id", "external_system", "external_issue_key");
+
+-- ----------------------------
+-- Primary Key structure for table uat_issue_link
+-- ----------------------------
+ALTER TABLE "public"."uat_issue_link" ADD CONSTRAINT "uat_issue_link_pkey" PRIMARY KEY ("issue_link_id");
+
+-- ----------------------------
+-- Auto increment value for uat_test_evidence
+-- ----------------------------
+SELECT setval('"public"."uat_test_evidence_evidence_id_seq"', 1, false);
+
+-- ----------------------------
+-- Checks structure for table uat_test_evidence
+-- ----------------------------
+ALTER TABLE "public"."uat_test_evidence" ADD CONSTRAINT "uat_test_evidence_file_size_bytes_check" CHECK (file_size_bytes >= 0);
+
+-- ----------------------------
+-- Primary Key structure for table uat_test_evidence
+-- ----------------------------
+ALTER TABLE "public"."uat_test_evidence" ADD CONSTRAINT "uat_test_evidence_pkey" PRIMARY KEY ("evidence_id");
+
+-- ----------------------------
+-- Auto increment value for uat_test_execution
+-- ----------------------------
+SELECT setval('"public"."uat_test_execution_execution_id_seq"', 1, false);
+
+-- ----------------------------
+-- Indexes structure for table uat_test_execution
+-- ----------------------------
+CREATE INDEX "idx_execution_detail" ON "public"."uat_test_execution" USING btree (
+  "detail_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Uniques structure for table uat_test_execution
+-- ----------------------------
+ALTER TABLE "public"."uat_test_execution" ADD CONSTRAINT "uat_test_execution_detail_id_attempt_no_key" UNIQUE ("detail_id", "attempt_no");
+
+-- ----------------------------
+-- Checks structure for table uat_test_execution
+-- ----------------------------
+ALTER TABLE "public"."uat_test_execution" ADD CONSTRAINT "uat_test_execution_result_check" CHECK (result::text = ANY (ARRAY['PASS'::character varying, 'FAIL'::character varying, 'BLOCKED'::character varying, 'NOT_APPLICABLE'::character varying]::text[]));
+ALTER TABLE "public"."uat_test_execution" ADD CONSTRAINT "uat_test_execution_attempt_no_check" CHECK (attempt_no > 0);
+
+-- ----------------------------
+-- Primary Key structure for table uat_test_execution
+-- ----------------------------
+ALTER TABLE "public"."uat_test_execution" ADD CONSTRAINT "uat_test_execution_pkey" PRIMARY KEY ("execution_id");
+
+-- ----------------------------
+-- Foreign Keys structure for table mst_menu
+-- ----------------------------
+ALTER TABLE "public"."mst_menu" ADD CONSTRAINT "mst_menu_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "public"."mst_menu" ("menu_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- ----------------------------
+-- Foreign Keys structure for table mst_project
+-- ----------------------------
+ALTER TABLE "public"."mst_project" ADD CONSTRAINT "mst_project_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "public"."mst_customer" ("customer_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- ----------------------------
+-- Foreign Keys structure for table mst_role_menu
+-- ----------------------------
+ALTER TABLE "public"."mst_role_menu" ADD CONSTRAINT "mst_role_menu_menu_id_fkey" FOREIGN KEY ("menu_id") REFERENCES "public"."mst_menu" ("menu_id") ON DELETE CASCADE ON UPDATE NO ACTION;
+ALTER TABLE "public"."mst_role_menu" ADD CONSTRAINT "mst_role_menu_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "public"."mst_role" ("role_id") ON DELETE CASCADE ON UPDATE NO ACTION;
+
+-- ----------------------------
+-- Foreign Keys structure for table mst_scenario_step
+-- ----------------------------
+ALTER TABLE "public"."mst_scenario_step" ADD CONSTRAINT "mst_scenario_step_scenario_id_fkey" FOREIGN KEY ("scenario_id") REFERENCES "public"."mst_test_scenario" ("scenario_id") ON DELETE CASCADE ON UPDATE NO ACTION;
+ALTER TABLE "public"."mst_scenario_step" ADD CONSTRAINT "mst_scenario_step_step_id_fkey" FOREIGN KEY ("step_id") REFERENCES "public"."mst_test_step" ("step_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- ----------------------------
+-- Foreign Keys structure for table mst_test_scenario
+-- ----------------------------
+ALTER TABLE "public"."mst_test_scenario" ADD CONSTRAINT "mst_test_scenario_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- ----------------------------
+-- Foreign Keys structure for table mst_test_step
+-- ----------------------------
+ALTER TABLE "public"."mst_test_step" ADD CONSTRAINT "mst_test_step_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- ----------------------------
+-- Foreign Keys structure for table mst_user
+-- ----------------------------
+ALTER TABLE "public"."mst_user" ADD CONSTRAINT "mst_user_employee_id_fkey" FOREIGN KEY ("employee_id") REFERENCES "public"."mst_employee" ("employee_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."mst_user" ADD CONSTRAINT "mst_user_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "public"."mst_role" ("role_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- ----------------------------
+-- Foreign Keys structure for table uat_approval
+-- ----------------------------
+ALTER TABLE "public"."uat_approval" ADD CONSTRAINT "uat_approval_approval_by_fkey" FOREIGN KEY ("approval_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_approval" ADD CONSTRAINT "uat_approval_uat_id_fkey" FOREIGN KEY ("uat_id") REFERENCES "public"."uat_header" ("uat_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- ----------------------------
+-- Foreign Keys structure for table uat_detail
+-- ----------------------------
+ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "uat_detail_module_id_fkey" FOREIGN KEY ("module_id") REFERENCES "public"."mst_module" ("module_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "uat_detail_scenario_id_fkey" FOREIGN KEY ("scenario_id") REFERENCES "public"."mst_test_scenario" ("scenario_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "uat_detail_uat_id_fkey" FOREIGN KEY ("uat_id") REFERENCES "public"."uat_header" ("uat_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- ----------------------------
+-- Foreign Keys structure for table uat_header
+-- ----------------------------
+ALTER TABLE "public"."uat_header" ADD CONSTRAINT "uat_header_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_header" ADD CONSTRAINT "uat_header_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "public"."mst_customer" ("customer_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_header" ADD CONSTRAINT "uat_header_pic_employee_id_fkey" FOREIGN KEY ("pic_employee_id") REFERENCES "public"."mst_employee" ("employee_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_header" ADD CONSTRAINT "uat_header_project_id_customer_id_fkey" FOREIGN KEY ("project_id", "customer_id") REFERENCES "public"."mst_project" ("project_id", "customer_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_header" ADD CONSTRAINT "uat_header_source_uat_id_fkey" FOREIGN KEY ("source_uat_id") REFERENCES "public"."uat_header" ("uat_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_header" ADD CONSTRAINT "uat_header_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- ----------------------------
+-- Foreign Keys structure for table uat_issue_link
+-- ----------------------------
+ALTER TABLE "public"."uat_issue_link" ADD CONSTRAINT "uat_issue_link_execution_id_fkey" FOREIGN KEY ("execution_id") REFERENCES "public"."uat_test_execution" ("execution_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_issue_link" ADD CONSTRAINT "uat_issue_link_linked_by_fkey" FOREIGN KEY ("linked_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- ----------------------------
+-- Foreign Keys structure for table uat_test_evidence
+-- ----------------------------
+ALTER TABLE "public"."uat_test_evidence" ADD CONSTRAINT "uat_test_evidence_execution_id_fkey" FOREIGN KEY ("execution_id") REFERENCES "public"."uat_test_execution" ("execution_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_test_evidence" ADD CONSTRAINT "uat_test_evidence_uploaded_by_fkey" FOREIGN KEY ("uploaded_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- ----------------------------
+-- Foreign Keys structure for table uat_test_execution
+-- ----------------------------
+ALTER TABLE "public"."uat_test_execution" ADD CONSTRAINT "uat_test_execution_detail_id_fkey" FOREIGN KEY ("detail_id") REFERENCES "public"."uat_detail" ("detail_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_test_execution" ADD CONSTRAINT "uat_test_execution_executed_by_user_id_fkey" FOREIGN KEY ("executed_by_user_id") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_test_execution" ADD CONSTRAINT "uat_test_execution_testing_by_employee_id_fkey" FOREIGN KEY ("testing_by_employee_id") REFERENCES "public"."mst_employee" ("employee_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
