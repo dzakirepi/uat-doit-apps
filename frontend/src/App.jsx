@@ -1,122 +1,122 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useMemo } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import Login from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
+import Dashboard from './pages/Dashboard';
+import Placeholder from './pages/Placeholder';
+import MainLayout from './layouts/MainLayout';
 
-function App() {
-  const [count, setCount] = useState(0)
+// Helper pemetaan untuk mengekstrak path rute
+const pathOf = (menu) => menu.path ?? menu.menu_path ?? null;
+const childrenOf = (menu) => (Array.isArray(menu.children) ? menu.children : []);
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+// Fungsi rekursif untuk mengumpulkan semua path unik dari menu user
+function pathsOf(menus) {
+  const paths = [];
 
-      <div className="ticks"></div>
+  function walk(items) {
+    for (const item of items) {
+      const path = pathOf(item);
+      if (path?.startsWith('/')) {
+        paths.push(path);
+      }
+      walk(childrenOf(item));
+    }
+  }
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  walk(menus);
+  return [...new Set(paths)];
 }
 
-export default App
+// Komponen loader animasi putar (Spinner Loading)
+function Loading() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div 
+        className="h-10 w-10 animate-spin rounded-full border-4 border-rose-100 border-t-rose-600" 
+        aria-label="Memuat sesi"
+      />
+    </div>
+  );
+}
+
+// Route Guard untuk proteksi halaman internal (harus login)
+function RequireAuth({ children }) {
+  const { user, loading } = useAuth();
+  
+  if (loading) return <Loading />;
+  return user ? children : <Navigate to="/login" replace />;
+}
+
+// Route Guard untuk halaman publik (login, forgot password, reset password)
+function PublicPage({ children }) {
+  const { loading } = useAuth();
+  
+  return loading ? <Loading /> : children;
+}
+
+// Komponen Pemetaan Seluruh Rute Aplikasi
+function AppRoutes() {
+  const { menus } = useAuth();
+  
+  // Mengamankan kalkulasi daftar path dinamis agar tidak dihitung ulang setiap render
+  const paths = useMemo(() => pathsOf(menus), [menus]);
+  
+  // Menentukan tujuan halaman utama fallback user secara aman
+  const defaultProtectedRoute = paths.includes('/dashboard') 
+    ? '/dashboard' 
+    : (paths[0] || '/no-menu');
+
+  return (
+    <Routes>
+      {/* 1. Halaman Publik */}
+      <Route path="/login" element={<PublicPage><Login /></PublicPage>} />
+      <Route path="/forgot-password" element={<PublicPage><ForgotPassword /></PublicPage>} />
+      <Route path="/reset-password" element={<PublicPage><ResetPassword /></PublicPage>} />
+
+      {/* 2. Halaman Terproteksi (Memerlukan Autentikasi) */}
+      <Route element={<RequireAuth><MainLayout /></RequireAuth>}>
+        
+        {/* Rute Dashboard dengan validasi hak akses menu */}
+        <Route 
+          path="/dashboard" 
+          element={paths.includes('/dashboard') ? <Dashboard /> : <Navigate to={defaultProtectedRoute} replace />} 
+        />
+        
+        {/* Pendaftaran Otomatis Seluruh Submenu dari Database */}
+        {paths
+          .filter((p) => p !== '/dashboard')
+          .map((p) => (
+            <Route 
+              key={p} 
+              path={p.replace(/^\//, '')} 
+              element={<Placeholder />} 
+            />
+          ))
+        }
+
+        {/* Fallback Halaman jika user tidak punya hak akses menu apapun */}
+        <Route path="no-menu" element={<Placeholder />} />
+        
+        {/* Pengalihan Rute salah di dalam layout internal */}
+        <Route path="*" element={<Navigate to={defaultProtectedRoute} replace />} />
+      </Route>
+
+      {/* 3. Global Fallback Rute (Salah alamat di luar sistem layout) */}
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  );
+}
+
+// Root Entry Point Aplikasi
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
