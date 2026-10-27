@@ -63,7 +63,7 @@ func main() {
 	)
 
 	if frontendOrigin == "" {
-		frontendOrigin = "http://localhost:5173"
+		frontendOrigin = "http://localhost:2190"
 	}
 
 	app.Use(cors.New(cors.Config{

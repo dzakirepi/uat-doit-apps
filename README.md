@@ -41,7 +41,7 @@ Sistem manajemen **User Acceptance Test (UAT)** untuk PT Digital Optima Integra 
 
 ```text
 Browser (React + Tailwind)
-    http://localhost:5173
+    http://localhost:2190
            |
            | REST JSON + cookie uat_token
            v
@@ -52,7 +52,7 @@ Golang Fiber v2
 PostgreSQL / uat_management
 ```
 
-Port development standar: **frontend 5173**, **backend 2766**, **PostgreSQL 5432** (ubah sesuai instalasi lokal).
+Port development standar: **frontend 2190**, **backend 2766**, **PostgreSQL 5432** (ubah sesuai instalasi lokal).
 
 ## 2. Persyaratan sistem
 
@@ -208,7 +208,7 @@ module uat-doit-apps
 APP_NAME=UAT Management System
 APP_PORT=2766
 APP_ENV=development
-FRONTEND_ORIGIN=http://localhost:5173
+FRONTEND_ORIGIN=http://localhost:2190
 
 DB_HOST=localhost
 DB_PORT=5432
@@ -261,7 +261,7 @@ npm install
 npm run dev
 ```
 
-Buka **http://localhost:5173/login**.
+Buka **http://localhost:2190/login**.
 
 Konfigurasi `frontend/.env`:
 
@@ -282,7 +282,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { port: 5173 },
+  server: { port: 2190 },
 })
 ```
 
@@ -313,8 +313,8 @@ npm run preview
 
 ### 7.1 Login
 
-1. Pastikan PostgreSQL berjalan, backend aktif di port `2766`, dan frontend aktif di `5173`.
-2. Buka `http://localhost:5173/login`.
+1. Pastikan PostgreSQL berjalan, backend aktif di port `2766`, dan frontend aktif di `2190`.
+2. Buka `http://localhost:2190/login`.
 3. Masukkan **username** dan **password** sesuai akun PostgreSQL.
 4. Klik **Masuk ke Dashboard**.
 5. Jika berhasil, backend menaruh JWT pada cookie `uat_token` beratribut `HttpOnly`; frontend meminta profil melalui `/api/auth/me` dan menu melalui `/api/menus`.
