@@ -85,6 +85,10 @@ func main() {
 		DB: config.DB,
 	}
 
+	dashboardController := &controllers.DashboardController{
+		DB: config.DB,
+	}
+
 	// ========================================
 	// INITIALIZE MIDDLEWARE
 	// ========================================
@@ -129,33 +133,25 @@ func main() {
 
 	api.Get("/menus", authMiddleware, menuController.List)
 
-	// ========================================
-	// MASTER DATA (NANTI)
-	// ========================================
+	// =====================================================
+	// DASHBOARD SUMMARY
+	// =====================================================
 
-	// Master Customer
-	// Master Project
-	// Master Module
-	// Master Employee
-	// Master User
-	// Master Role
-	// Master Menu
+	api.Get(
+		"/dashboard/summary",
+		authMiddleware,
+		dashboardController.Summary,
+	)
 
-	// ========================================
-	// UAT MANAGEMENT (NANTI)
-	// ========================================
+	// =====================================================
+	// UAT LIST
+	// =====================================================
 
-	// Internal UAT
-	// External UAT
-	// Test Scenario
-	// Test Steps
-	// Test Result
-	// UAT Approval
-	// UAT Report
-
-	// ========================================
-	// START SERVER
-	// ========================================
+	api.Get(
+		"/uat",
+		authMiddleware,
+		dashboardController.ListUAT,
+	)
 
 	port := strings.TrimSpace(os.Getenv("APP_PORT"))
 
