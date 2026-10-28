@@ -1,3 +1,5 @@
+import UATForm from './pages/UATForm';
+import UATDetail from './pages/UATDetail';
 import { useMemo } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -104,8 +106,10 @@ function AppRoutes() {
         <Route path="*" element={<Navigate to={defaultProtectedRoute} replace />} />
       </Route>
 
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       {/* 3. Global Fallback Rute (Salah alamat di luar sistem layout) */}
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
+
     </Routes>
   );
 }
