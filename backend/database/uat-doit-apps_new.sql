@@ -12,7 +12,7 @@
  Target Server Version : 160003 (160003)
  File Encoding         : 65001
 
- Date: 29/10/2026 13:30:21
+ Date: 29/10/2026 14:02:33
 */
 
 
@@ -32,6 +32,17 @@ CACHE 1;
 -- ----------------------------
 DROP SEQUENCE IF EXISTS "public"."mst_employee_employee_id_seq";
 CREATE SEQUENCE "public"."mst_employee_employee_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for mst_feature_feature_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."mst_feature_feature_id_seq";
+CREATE SEQUENCE "public"."mst_feature_feature_id_seq" 
 INCREMENT 1
 MINVALUE  1
 MAXVALUE 9223372036854775807
@@ -98,6 +109,17 @@ CACHE 1;
 -- ----------------------------
 DROP SEQUENCE IF EXISTS "public"."mst_test_step_step_id_seq";
 CREATE SEQUENCE "public"."mst_test_step_step_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for mst_test_steps_step_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."mst_test_steps_step_id_seq";
+CREATE SEQUENCE "public"."mst_test_steps_step_id_seq" 
 INCREMENT 1
 MINVALUE  1
 MAXVALUE 9223372036854775807
@@ -254,6 +276,27 @@ INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (13, 'akbar',
 INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (14, 'adi', 'Adi Panarimo', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
 INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (15, 'andin', 'Andini', NULL, 't', '2026-10-25 20:28:06.658033-07', '2026-10-25 20:28:06.658033-07', NULL, NULL);
 INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (16, 'nesa', 'Nessa', NULL, 't', '2026-10-25 20:28:16.920006-07', '2026-10-25 20:28:16.920006-07', NULL, NULL);
+
+-- ----------------------------
+-- Table structure for mst_feature
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."mst_feature";
+CREATE TABLE "public"."mst_feature" (
+  "feature_id" int8 NOT NULL DEFAULT nextval('mst_feature_feature_id_seq'::regclass),
+  "module_id" int8 NOT NULL,
+  "feature_name" varchar(200) COLLATE "pg_catalog"."default" NOT NULL,
+  "description" text COLLATE "pg_catalog"."default",
+  "is_active" bool NOT NULL DEFAULT true,
+  "created_by" int8,
+  "updated_by" int8,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of mst_feature
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for mst_menu
@@ -517,7 +560,8 @@ CACHE 1
   "is_active" bool NOT NULL DEFAULT true,
   "created_by" int8,
   "created_at" timestamptz(6) NOT NULL DEFAULT now(),
-  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "feature_id" int8
 )
 ;
 
@@ -547,6 +591,25 @@ CACHE 1
 
 -- ----------------------------
 -- Records of mst_test_step
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for mst_test_steps
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."mst_test_steps";
+CREATE TABLE "public"."mst_test_steps" (
+  "step_id" int8 NOT NULL DEFAULT nextval('mst_test_steps_step_id_seq'::regclass),
+  "scenario_id" int8 NOT NULL,
+  "steps_text" text COLLATE "pg_catalog"."default" NOT NULL,
+  "is_active" bool NOT NULL DEFAULT true,
+  "created_by" int8,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of mst_test_steps
 -- ----------------------------
 
 -- ----------------------------
@@ -655,7 +718,14 @@ CACHE 1
   "test_steps_snapshot" text COLLATE "pg_catalog"."default" NOT NULL,
   "expected_result" text COLLATE "pg_catalog"."default",
   "created_at" timestamptz(6) NOT NULL DEFAULT now(),
-  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "feature_id" int8,
+  "feature_name_manual" varchar(200) COLLATE "pg_catalog"."default",
+  "status" varchar(20) COLLATE "pg_catalog"."default" NOT NULL DEFAULT 'OPEN'::character varying,
+  "testing_by" int8,
+  "testing_date" date,
+  "remark" text COLLATE "pg_catalog"."default",
+  "step_id" int8
 )
 ;
 
@@ -790,6 +860,13 @@ SELECT setval('"public"."mst_employee_employee_id_seq"', 16, true);
 -- ----------------------------
 -- Alter sequences owned by
 -- ----------------------------
+ALTER SEQUENCE "public"."mst_feature_feature_id_seq"
+OWNED BY "public"."mst_feature"."feature_id";
+SELECT setval('"public"."mst_feature_feature_id_seq"', 1, false);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
 ALTER SEQUENCE "public"."mst_menu_menu_id_seq"
 OWNED BY "public"."mst_menu"."menu_id";
 SELECT setval('"public"."mst_menu_menu_id_seq"', 26, true);
@@ -828,6 +905,13 @@ SELECT setval('"public"."mst_test_scenario_scenario_id_seq"', 1, false);
 ALTER SEQUENCE "public"."mst_test_step_step_id_seq"
 OWNED BY "public"."mst_test_step"."step_id";
 SELECT setval('"public"."mst_test_step_step_id_seq"', 1, false);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."mst_test_steps_step_id_seq"
+OWNED BY "public"."mst_test_steps"."step_id";
+SELECT setval('"public"."mst_test_steps_step_id_seq"', 1, false);
 
 -- ----------------------------
 -- Alter sequences owned by
@@ -924,6 +1008,22 @@ ALTER TABLE "public"."mst_employee" ADD CONSTRAINT "mst_employee_employee_code_k
 -- Primary Key structure for table mst_employee
 -- ----------------------------
 ALTER TABLE "public"."mst_employee" ADD CONSTRAINT "mst_employee_pkey" PRIMARY KEY ("employee_id");
+
+-- ----------------------------
+-- Indexes structure for table mst_feature
+-- ----------------------------
+CREATE INDEX "idx_mst_feature_module" ON "public"."mst_feature" USING btree (
+  "module_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
+CREATE UNIQUE INDEX "uq_mst_feature_module_name" ON "public"."mst_feature" USING btree (
+  "module_id" "pg_catalog"."int8_ops" ASC NULLS LAST,
+  lower(TRIM(BOTH FROM feature_name)) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table mst_feature
+-- ----------------------------
+ALTER TABLE "public"."mst_feature" ADD CONSTRAINT "mst_feature_pkey" PRIMARY KEY ("feature_id");
 
 -- ----------------------------
 -- Auto increment value for mst_menu
@@ -1057,6 +1157,9 @@ SELECT setval('"public"."mst_test_scenario_scenario_id_seq"', 1, false);
 -- ----------------------------
 -- Indexes structure for table mst_test_scenario
 -- ----------------------------
+CREATE INDEX "idx_mst_test_scenario_feature" ON "public"."mst_test_scenario" USING btree (
+  "feature_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
 CREATE UNIQUE INDEX "uq_scenario_name" ON "public"."mst_test_scenario" USING btree (
   lower(TRIM(BOTH FROM scenario_name)) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
 );
@@ -1082,6 +1185,18 @@ CREATE UNIQUE INDEX "uq_step_description" ON "public"."mst_test_step" USING btre
 -- Primary Key structure for table mst_test_step
 -- ----------------------------
 ALTER TABLE "public"."mst_test_step" ADD CONSTRAINT "mst_test_step_pkey" PRIMARY KEY ("step_id");
+
+-- ----------------------------
+-- Indexes structure for table mst_test_steps
+-- ----------------------------
+CREATE INDEX "idx_mst_test_steps_scenario" ON "public"."mst_test_steps" USING btree (
+  "scenario_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table mst_test_steps
+-- ----------------------------
+ALTER TABLE "public"."mst_test_steps" ADD CONSTRAINT "mst_test_steps_pkey" PRIMARY KEY ("step_id");
 
 -- ----------------------------
 -- Auto increment value for mst_user
@@ -1164,8 +1279,9 @@ ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "uat_detail_uat_id_line_no_key"
 -- ----------------------------
 -- Checks structure for table uat_detail
 -- ----------------------------
-ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "chk_detail_module_choice" CHECK (module_id IS NOT NULL AND NULLIF(btrim(module_name_manual::text), ''::text) IS NULL OR module_id IS NULL AND NULLIF(btrim(module_name_manual::text), ''::text) IS NOT NULL);
 ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "uat_detail_line_no_check" CHECK (line_no > 0);
+ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "chk_uat_detail_status" CHECK (status::text = ANY (ARRAY['OPEN'::character varying, 'CLOSED'::character varying]::text[]));
+ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "chk_detail_module_choice" CHECK (module_id IS NOT NULL AND NULLIF(btrim(module_name_manual::text), ''::text) IS NULL OR module_id IS NULL AND NULLIF(btrim(module_name_manual::text), ''::text) IS NOT NULL);
 
 -- ----------------------------
 -- Primary Key structure for table uat_detail
@@ -1267,6 +1383,11 @@ ALTER TABLE "public"."uat_test_execution" ADD CONSTRAINT "uat_test_execution_att
 ALTER TABLE "public"."uat_test_execution" ADD CONSTRAINT "uat_test_execution_pkey" PRIMARY KEY ("execution_id");
 
 -- ----------------------------
+-- Foreign Keys structure for table mst_feature
+-- ----------------------------
+ALTER TABLE "public"."mst_feature" ADD CONSTRAINT "mst_feature_module_id_fkey" FOREIGN KEY ("module_id") REFERENCES "public"."mst_module" ("module_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- ----------------------------
 -- Foreign Keys structure for table mst_menu
 -- ----------------------------
 ALTER TABLE "public"."mst_menu" ADD CONSTRAINT "mst_menu_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "public"."mst_menu" ("menu_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
@@ -1297,12 +1418,19 @@ ALTER TABLE "public"."mst_scenario_step" ADD CONSTRAINT "mst_scenario_step_step_
 -- ----------------------------
 -- Foreign Keys structure for table mst_test_scenario
 -- ----------------------------
+ALTER TABLE "public"."mst_test_scenario" ADD CONSTRAINT "fk_mst_test_scenario_feature" FOREIGN KEY ("feature_id") REFERENCES "public"."mst_feature" ("feature_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 ALTER TABLE "public"."mst_test_scenario" ADD CONSTRAINT "mst_test_scenario_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- ----------------------------
 -- Foreign Keys structure for table mst_test_step
 -- ----------------------------
 ALTER TABLE "public"."mst_test_step" ADD CONSTRAINT "mst_test_step_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- ----------------------------
+-- Foreign Keys structure for table mst_test_steps
+-- ----------------------------
+ALTER TABLE "public"."mst_test_steps" ADD CONSTRAINT "mst_test_steps_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."mst_test_steps" ADD CONSTRAINT "mst_test_steps_scenario_id_fkey" FOREIGN KEY ("scenario_id") REFERENCES "public"."mst_test_scenario" ("scenario_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- ----------------------------
 -- Foreign Keys structure for table mst_user
@@ -1320,6 +1448,9 @@ ALTER TABLE "public"."uat_approval" ADD CONSTRAINT "uat_approval_uat_id_fkey" FO
 -- ----------------------------
 -- Foreign Keys structure for table uat_detail
 -- ----------------------------
+ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "fk_uat_detail_feature" FOREIGN KEY ("feature_id") REFERENCES "public"."mst_feature" ("feature_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "fk_uat_detail_step" FOREIGN KEY ("step_id") REFERENCES "public"."mst_test_steps" ("step_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "fk_uat_detail_testing_by" FOREIGN KEY ("testing_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "uat_detail_module_id_fkey" FOREIGN KEY ("module_id") REFERENCES "public"."mst_module" ("module_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "uat_detail_scenario_id_fkey" FOREIGN KEY ("scenario_id") REFERENCES "public"."mst_test_scenario" ("scenario_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "uat_detail_uat_id_fkey" FOREIGN KEY ("uat_id") REFERENCES "public"."uat_header" ("uat_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
