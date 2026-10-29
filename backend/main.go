@@ -8,6 +8,7 @@ import (
 	"uat-doit-apps/config"
 	"uat-doit-apps/controllers"
 	"uat-doit-apps/middleware"
+	"uat-doit-apps/repositories"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
@@ -41,8 +42,6 @@ func main() {
 	}
 
 	defer config.DB.Close()
-
-	log.Println("PostgreSQL connected successfully")
 
 	// ========================================
 	// FIBER CONFIGURATION
@@ -89,11 +88,23 @@ func main() {
 		DB: config.DB,
 	}
 
+	userManagementController := controllers.NewUserManagementController(config.DB)
+
+	privilegeController := controllers.NewPrivilegeController(config.DB)
+
 	// ========================================
 	// INITIALIZE MIDDLEWARE
 	// ========================================
 
 	authMiddleware := middleware.Auth(config.DB)
+
+	permissionRepo := repositories.NewPrivilegeRepository(config.DB)
+
+	// can("MENU_CODE", "aksi") -> cek hak akses dari mst_role_menu
+	// aksi: view | create | update | delete | approve | reject | request_revision
+	can := func(menuCode, action string) fiber.Handler {
+		return middleware.RequirePermission(permissionRepo, menuCode, action)
+	}
 
 	// ========================================
 	// ROOT API
@@ -153,20 +164,39 @@ func main() {
 		dashboardController.ListUAT,
 	)
 
+	// =====================================================
+	// USER MANAGEMENT - MASTER USER (TAB USER)
+	// =====================================================
+
+	api.Get("/users", authMiddleware, can("MASTER_USER", "view"), userManagementController.ListUsers)
+	api.Get("/users/available-employees", authMiddleware, can("MASTER_USER", "create"), userManagementController.ListAvailableEmployees)
+	api.Get("/users/:id", authMiddleware, can("MASTER_USER", "view"), userManagementController.GetUser)
+	api.Post("/users", authMiddleware, can("MASTER_USER", "create"), userManagementController.CreateUser)
+	api.Put("/users/:id", authMiddleware, can("MASTER_USER", "update"), userManagementController.UpdateUser)
+	api.Patch("/users/:id/status", authMiddleware, can("MASTER_USER", "update"), userManagementController.UpdateUserStatus)
+	api.Post("/users/:id/reset-password", authMiddleware, can("MASTER_USER", "update"), userManagementController.ResetPassword)
+
+	// =====================================================
+	// USER MANAGEMENT - MASTER USER (TAB ROLE)
+	// =====================================================
+
+	api.Get("/roles", authMiddleware, userManagementController.ListRoles)
+	api.Post("/roles", authMiddleware, can("MASTER_USER", "create"), userManagementController.CreateRole)
+	api.Put("/roles/:id", authMiddleware, can("MASTER_USER", "update"), userManagementController.UpdateRole)
+	api.Delete("/roles/:id", authMiddleware, can("MASTER_USER", "delete"), userManagementController.DeleteRole)
+
+	// =====================================================
+	// USER MANAGEMENT - USER PRIVILEGE
+	// =====================================================
+
+	api.Get("/roles/:id/permissions", authMiddleware, can("USER_PRIVILEGE", "view"), privilegeController.GetPermissions)
+	api.Put("/roles/:id/permissions", authMiddleware, can("USER_PRIVILEGE", "update"), privilegeController.SavePermissions)
+
 	port := strings.TrimSpace(os.Getenv("APP_PORT"))
 
 	if port == "" {
 		port = "2766"
 	}
-
-	log.Println("==========================================")
-	log.Println("         UAT MANAGEMENT SYSTEM")
-	log.Println("==========================================")
-	log.Println("Database : PostgreSQL")
-	log.Println("Status   : Connected")
-	log.Println("Port     : " + port)
-	log.Println("Frontend : " + frontendOrigin)
-	log.Println("==========================================")
 
 	if err := app.Listen(":" + port); err != nil {
 		log.Fatal("Server error: ", err)

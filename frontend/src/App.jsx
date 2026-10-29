@@ -1,5 +1,3 @@
-import UATForm from './pages/UATForm';
-import UATDetail from './pages/UATDetail';
 import { useMemo } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -8,7 +6,20 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import Dashboard from './pages/Dashboard';
 import Placeholder from './pages/Placeholder';
+import UATForm from './pages/UATForm';
+import UATDetail from './pages/UATDetail';
+import MasterUser from './pages/MasterUser';
+import UserPrivilege from './pages/UserPrivilege';
 import MainLayout from './layouts/MainLayout';
+
+// menu_path (dari tabel mst_menu) -> halaman React.
+// Menu yang belum ada di sini otomatis tampil sebagai <Placeholder />.
+const PAGES = {
+  '/user-management/users': MasterUser,
+  '/user-management/privilege': UserPrivilege,
+  // contoh kalau halaman UAT sudah siap dan path-nya ada di mst_menu:
+  // '/uat/create': UATForm,
+};
 
 // Helper pemetaan untuk mengekstrak path rute
 const pathOf = (menu) => menu.path ?? menu.menu_path ?? null;
@@ -28,7 +39,7 @@ function pathsOf(menus) {
     }
   }
 
-  walk(menus);
+  walk(menus || []);
   return [...new Set(paths)];
 }
 
@@ -36,8 +47,8 @@ function pathsOf(menus) {
 function Loading() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50">
-      <div 
-        className="h-10 w-10 animate-spin rounded-full border-4 border-rose-100 border-t-rose-600" 
+      <div
+        className="h-10 w-10 animate-spin rounded-full border-4 border-rose-100 border-t-rose-600"
         aria-label="Memuat sesi"
       />
     </div>
@@ -47,7 +58,7 @@ function Loading() {
 // Route Guard untuk proteksi halaman internal (harus login)
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
-  
+
   if (loading) return <Loading />;
   return user ? children : <Navigate to="/login" replace />;
 }
@@ -55,20 +66,18 @@ function RequireAuth({ children }) {
 // Route Guard untuk halaman publik (login, forgot password, reset password)
 function PublicPage({ children }) {
   const { loading } = useAuth();
-  
+
   return loading ? <Loading /> : children;
 }
 
 // Komponen Pemetaan Seluruh Rute Aplikasi
 function AppRoutes() {
   const { menus } = useAuth();
-  
-  // Mengamankan kalkulasi daftar path dinamis agar tidak dihitung ulang setiap render
+
   const paths = useMemo(() => pathsOf(menus), [menus]);
-  
-  // Menentukan tujuan halaman utama fallback user secara aman
-  const defaultProtectedRoute = paths.includes('/dashboard') 
-    ? '/dashboard' 
+
+  const defaultProtectedRoute = paths.includes('/dashboard')
+    ? '/dashboard'
     : (paths[0] || '/no-menu');
 
   return (
@@ -80,36 +89,29 @@ function AppRoutes() {
 
       {/* 2. Halaman Terproteksi (Memerlukan Autentikasi) */}
       <Route element={<RequireAuth><MainLayout /></RequireAuth>}>
-        
-        {/* Rute Dashboard dengan validasi hak akses menu */}
-        <Route 
-          path="/dashboard" 
-          element={paths.includes('/dashboard') ? <Dashboard /> : <Navigate to={defaultProtectedRoute} replace />} 
+
+        <Route
+          path="/dashboard"
+          element={paths.includes('/dashboard') ? <Dashboard /> : <Navigate to={defaultProtectedRoute} replace />}
         />
-        
-        {/* Pendaftaran Otomatis Seluruh Submenu dari Database */}
+
+        {/* Semua menu dari database: halaman asli kalau ada di PAGES, selain itu Placeholder */}
         {paths
           .filter((p) => p !== '/dashboard')
-          .map((p) => (
-            <Route 
-              key={p} 
-              path={p.replace(/^\//, '')} 
-              element={<Placeholder />} 
-            />
-          ))
-        }
+          .map((p) => {
+            const Page = PAGES[p] || Placeholder;
+            return <Route key={p} path={p.replace(/^\//, '')} element={<Page />} />;
+          })}
 
-        {/* Fallback Halaman jika user tidak punya hak akses menu apapun */}
+        {/* Fallback jika user tidak punya hak akses menu apa pun */}
         <Route path="no-menu" element={<Placeholder />} />
-        
-        {/* Pengalihan Rute salah di dalam layout internal */}
+
+        {/* Rute salah di dalam layout */}
         <Route path="*" element={<Navigate to={defaultProtectedRoute} replace />} />
       </Route>
 
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
-      {/* 3. Global Fallback Rute (Salah alamat di luar sistem layout) */}
+      {/* 3. Global Fallback */}
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
-
     </Routes>
   );
 }

@@ -12,7 +12,7 @@
  Target Server Version : 160003 (160003)
  File Encoding         : 65001
 
- Date: 27/10/2026 14:53:59
+ Date: 29/10/2026 10:02:24
 */
 
 
@@ -276,6 +276,9 @@ CACHE 1
 -- ----------------------------
 -- Records of mst_menu
 -- ----------------------------
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (17, 25, 'MASTER_USER', 'Master User', '/user-management/users', 'UserRound', 1, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (15, 25, 'USER_PRIVILEGE', 'User Privilege', '/user-management/privilege', 'Menu', 3, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (16, 25, 'ROLE', 'Master Role', '/user/roles', 'Shield', 2, 'f', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (23, 6, 'CUSTOMER', 'Master Customer', '/master/customer', 'Building', 1, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (22, 6, 'PROJECT', 'Master Project', '/master/project', 'Folder', 2, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (21, 6, 'MODULE', 'Master Module', '/master/module', 'Boxes', 3, 't', '2026-10-25 20:22:45.29106-07');
@@ -294,14 +297,11 @@ INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (13, 4, 'ISSUE_IN
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (1, NULL, 'DASHBOARD', 'Dashboard', '/dashboard', 'LayoutDashboard', 1, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (6, NULL, 'MASTER_DATA', 'Master Data', NULL, 'Database', 2, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (24, NULL, 'UAT_REPORT_MAIN', 'UAT Report', '/reports/uat', 'FileText', 3, 't', '2026-10-27 00:35:43.438675-07');
-INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (25, NULL, 'USER_MANAGEMENT', 'User Management', NULL, 'Users', 4, 't', '2026-10-27 00:35:43.438675-07');
-INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (26, NULL, 'LOG_TRAIL', 'Log Trail', '/log-trail', 'History', 5, 't', '2026-10-27 00:35:43.438675-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (20, 6, 'SCENARIO', 'Master Test Scenario', '/master/scenario', 'ListChecks', 4, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (19, 6, 'STEP', 'Master Test Steps', '/master/step', 'ListOrdered', 5, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (18, 6, 'EMPLOYEE', 'Master Employee', '/master/employee', 'Users', 6, 't', '2026-10-25 20:22:45.29106-07');
-INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (17, 25, 'USER', 'Master User', '/user/users', 'UserRound', 1, 't', '2026-10-25 20:22:45.29106-07');
-INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (16, 25, 'ROLE', 'Master Role', '/user/roles', 'Shield', 2, 't', '2026-10-25 20:22:45.29106-07');
-INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (15, 25, 'MENU', 'Menu Permission', '/user/permissions', 'Menu', 3, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (26, NULL, 'LOG_TRAIL', 'Log Trail', '/log-trail', 'History', 5, 't', '2026-10-27 00:35:43.438675-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (25, NULL, 'USER_MANAGEMENT', 'User Management', NULL, 'Users', 4, 't', '2026-10-27 00:35:43.438675-07');
 
 -- ----------------------------
 -- Table structure for mst_module
@@ -379,15 +379,17 @@ CACHE 1
   "role_name" varchar(100) COLLATE "pg_catalog"."default" NOT NULL,
   "allow_self_approval" bool NOT NULL DEFAULT false,
   "is_active" bool NOT NULL DEFAULT true,
-  "created_at" timestamptz(6) NOT NULL DEFAULT now()
+  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "updated_at" timestamptz(6)
 )
 ;
 
 -- ----------------------------
 -- Records of mst_role
 -- ----------------------------
-INSERT INTO "public"."mst_role" OVERRIDING SYSTEM VALUE VALUES (1, 'TESTER', 'Tester', 'f', 't', '2026-10-25 20:22:45.29106-07');
-INSERT INTO "public"."mst_role" OVERRIDING SYSTEM VALUE VALUES (2, 'APPROVER', 'Approver', 't', 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_role" OVERRIDING SYSTEM VALUE VALUES (1, 'TESTER', 'Tester', 'f', 't', '2026-10-25 20:22:45.29106-07', NULL);
+INSERT INTO "public"."mst_role" OVERRIDING SYSTEM VALUE VALUES (2, 'APPROVER', 'Approver', 't', 't', '2026-10-25 20:22:45.29106-07', NULL);
+INSERT INTO "public"."mst_role" OVERRIDING SYSTEM VALUE VALUES (3, 'ADMIN', 'Administrator', 'f', 't', '2026-10-28 19:33:22.680043-07', NULL);
 
 -- ----------------------------
 -- Table structure for mst_role_menu
@@ -432,8 +434,21 @@ INSERT INTO "public"."mst_role_menu" VALUES (2, 11, 't', 't', 't', 'f', 'f', 'f'
 INSERT INTO "public"."mst_role_menu" VALUES (2, 12, 't', 't', 't', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (2, 13, 't', 'f', 'f', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (2, 14, 't', 'f', 'f', 'f', 'f', 'f', 'f');
-INSERT INTO "public"."mst_role_menu" VALUES (1, 23, 't', 'f', 'f', 'f', 'f', 'f', 'f');
-INSERT INTO "public"."mst_role_menu" VALUES (2, 23, 't', 't', 't', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 23, 't', 't', 't', 't', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 23, 't', 't', 't', 't', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 17, 't', 't', 't', 't', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 15, 't', 't', 't', 't', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 23, 't', 't', 't', 't', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 22, 't', 't', 't', 't', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 21, 't', 't', 't', 't', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 1, 't', 't', 't', 't', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 6, 't', 't', 't', 't', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 24, 't', 't', 't', 't', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 20, 't', 't', 't', 't', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 19, 't', 't', 't', 't', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 18, 't', 't', 't', 't', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 26, 't', 't', 't', 't', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 25, 't', 't', 't', 't', 't', 't', 't');
 INSERT INTO "public"."mst_role_menu" VALUES (1, 22, 't', 'f', 'f', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (2, 22, 't', 't', 't', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (1, 21, 't', 'f', 'f', 'f', 'f', 'f', 'f');
@@ -450,11 +465,16 @@ INSERT INTO "public"."mst_role_menu" VALUES (1, 19, 't', 'f', 'f', 'f', 'f', 'f'
 INSERT INTO "public"."mst_role_menu" VALUES (2, 19, 't', 't', 't', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (1, 18, 't', 'f', 'f', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (2, 18, 't', 't', 't', 'f', 'f', 'f', 'f');
-INSERT INTO "public"."mst_role_menu" VALUES (2, 25, 't', 't', 't', 'f', 'f', 'f', 'f');
-INSERT INTO "public"."mst_role_menu" VALUES (2, 17, 't', 't', 't', 'f', 'f', 'f', 'f');
-INSERT INTO "public"."mst_role_menu" VALUES (2, 16, 't', 't', 't', 'f', 'f', 'f', 'f');
-INSERT INTO "public"."mst_role_menu" VALUES (2, 15, 't', 't', 't', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 26, 't', 'f', 'f', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (2, 26, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 25, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 17, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 16, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 15, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 25, 't', 't', 't', 't', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 17, 't', 't', 't', 't', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 16, 't', 't', 't', 't', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 15, 't', 't', 't', 't', 'f', 'f', 'f');
 
 -- ----------------------------
 -- Table structure for mst_scenario_step
@@ -539,29 +559,32 @@ CACHE 1
   "is_active" bool NOT NULL DEFAULT true,
   "last_login_at" timestamptz(6),
   "created_at" timestamptz(6) NOT NULL DEFAULT now(),
-  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "must_change_password" bool NOT NULL DEFAULT false,
+  "created_by" int8,
+  "updated_by" int8
 )
 ;
 
 -- ----------------------------
 -- Records of mst_user
 -- ----------------------------
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (1, 13, 1, 'akbar', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (2, 12, 1, 'zaenal', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (3, 11, 1, 'kamal', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (4, 10, 1, 'athar', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (5, 9, 1, 'erlang', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (6, 8, 1, 'ressa', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (7, 3, 1, 'zidan', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (9, 14, 2, 'adi', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (10, 7, 2, 'gingin', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (11, 6, 2, 'irsyad', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (12, 5, 2, 'ricky', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (13, 4, 2, 'reza', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (14, 2, 2, 'rangga', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (17, 15, 1, 'andin', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:29:05.917378-07', '2026-10-25 20:29:05.917378-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (18, 16, 1, 'nesa', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:29:14.852914-07', '2026-10-25 20:29:14.852914-07');
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (8, 1, 1, 'repi', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-10-27 00:06:51.00438-07', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (1, 13, 1, 'akbar', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (2, 12, 1, 'zaenal', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (3, 11, 1, 'kamal', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (4, 10, 1, 'athar', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (5, 9, 1, 'erlang', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (6, 8, 1, 'ressa', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (7, 3, 1, 'zidan', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (9, 14, 2, 'adi', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (10, 7, 2, 'gingin', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (11, 6, 2, 'irsyad', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (12, 5, 2, 'ricky', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (13, 4, 2, 'reza', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (18, 16, 1, 'nesa', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:29:14.852914-07', '2026-10-25 20:29:14.852914-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (14, 2, 2, 'rangga', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-10-28 00:00:22.820912-07', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (8, 1, 3, 'repi', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-10-28 18:48:58.550015-07', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (17, 15, 1, 'andini', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-10-28 00:02:26.88441-07', '2026-10-25 20:29:05.917378-07', '2026-10-28 19:58:05.878993-07', 'f', NULL, 8);
 
 -- ----------------------------
 -- Table structure for sys_document_counter
@@ -781,7 +804,7 @@ SELECT setval('"public"."mst_project_project_id_seq"', 1, false);
 -- ----------------------------
 ALTER SEQUENCE "public"."mst_role_role_id_seq"
 OWNED BY "public"."mst_role"."role_id";
-SELECT setval('"public"."mst_role_role_id_seq"', 2, true);
+SELECT setval('"public"."mst_role_role_id_seq"', 3, true);
 
 -- ----------------------------
 -- Alter sequences owned by
@@ -946,7 +969,14 @@ ALTER TABLE "public"."mst_project" ADD CONSTRAINT "mst_project_pkey" PRIMARY KEY
 -- ----------------------------
 -- Auto increment value for mst_role
 -- ----------------------------
-SELECT setval('"public"."mst_role_role_id_seq"', 2, true);
+SELECT setval('"public"."mst_role_role_id_seq"', 3, true);
+
+-- ----------------------------
+-- Indexes structure for table mst_role
+-- ----------------------------
+CREATE UNIQUE INDEX "uq_mst_role_code" ON "public"."mst_role" USING btree (
+  upper(role_code::text) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
 
 -- ----------------------------
 -- Uniques structure for table mst_role
@@ -957,6 +987,14 @@ ALTER TABLE "public"."mst_role" ADD CONSTRAINT "mst_role_role_code_key" UNIQUE (
 -- Primary Key structure for table mst_role
 -- ----------------------------
 ALTER TABLE "public"."mst_role" ADD CONSTRAINT "mst_role_pkey" PRIMARY KEY ("role_id");
+
+-- ----------------------------
+-- Indexes structure for table mst_role_menu
+-- ----------------------------
+CREATE UNIQUE INDEX "uq_mst_role_menu_role_menu" ON "public"."mst_role_menu" USING btree (
+  "role_id" "pg_catalog"."int8_ops" ASC NULLS LAST,
+  "menu_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
 
 -- ----------------------------
 -- Primary Key structure for table mst_role_menu
@@ -1016,6 +1054,16 @@ ALTER TABLE "public"."mst_test_step" ADD CONSTRAINT "mst_test_step_pkey" PRIMARY
 -- Auto increment value for mst_user
 -- ----------------------------
 SELECT setval('"public"."mst_user_user_id_seq"', 18, true);
+
+-- ----------------------------
+-- Indexes structure for table mst_user
+-- ----------------------------
+CREATE UNIQUE INDEX "uq_mst_user_employee_id" ON "public"."mst_user" USING btree (
+  "employee_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
+CREATE UNIQUE INDEX "uq_mst_user_username" ON "public"."mst_user" USING btree (
+  lower(username::text) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
 
 -- ----------------------------
 -- Uniques structure for table mst_user
