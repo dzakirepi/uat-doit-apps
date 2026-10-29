@@ -34,11 +34,11 @@ export const cls = {
   checkbox: "h-[18px] w-[18px] cursor-pointer accent-blue-600",
 };
 
-export function PageHeader({ title, subtitle }) {
+export function PageHeader({ title, subtitle, section = "User Management" }) {
   return (
     <div>
       <div className="text-[13px] text-slate-500">
-        User Management / <span className="text-slate-900">{title}</span>
+        {section} / <span className="text-slate-900">{title}</span>
       </div>
       <h1 className="mt-1 text-2xl font-semibold">{title}</h1>
       <p className="mt-1 text-sm text-slate-500">{subtitle}</p>

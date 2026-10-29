@@ -11,16 +11,19 @@ import UATDetail from './pages/UATDetail';
 import MasterUser from './pages/MasterUser';
 import UserPrivilege from './pages/UserPrivilege';
 import MainLayout from './layouts/MainLayout';
+import MasterCustomer from './pages/MasterCustomer';
+import MasterProject from './pages/MasterProject';
+import MasterModule from './pages/MasterModule';
 
 // menu_path (dari tabel mst_menu) -> halaman React.
 // Menu yang belum ada di sini otomatis tampil sebagai <Placeholder />.
 const PAGES = {
+  '/master/customer': MasterCustomer,
+  '/master/project': MasterProject,
+  '/master/module': MasterModule,
   '/user-management/users': MasterUser,
   '/user-management/privilege': UserPrivilege,
-  // contoh kalau halaman UAT sudah siap dan path-nya ada di mst_menu:
-  // '/uat/create': UATForm,
 };
-
 // Helper pemetaan untuk mengekstrak path rute
 const pathOf = (menu) => menu.path ?? menu.menu_path ?? null;
 const childrenOf = (menu) => (Array.isArray(menu.children) ? menu.children : []);

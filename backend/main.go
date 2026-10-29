@@ -92,6 +92,8 @@ func main() {
 
 	privilegeController := controllers.NewPrivilegeController(config.DB)
 
+	masterDataController := controllers.NewMasterDataController(config.DB)
+
 	// ========================================
 	// INITIALIZE MIDDLEWARE
 	// ========================================
@@ -191,6 +193,44 @@ func main() {
 
 	api.Get("/roles/:id/permissions", authMiddleware, can("USER_PRIVILEGE", "view"), privilegeController.GetPermissions)
 	api.Put("/roles/:id/permissions", authMiddleware, can("USER_PRIVILEGE", "update"), privilegeController.SavePermissions)
+
+	// =====================================================
+	// MASTER DATA - CUSTOMER
+	// =====================================================
+
+	// dropdown (cukup login) -> HARUS di atas "/customers/:id"
+	api.Get("/customers/options", authMiddleware, masterDataController.CustomerOptions)
+
+	api.Get("/customers", authMiddleware, can("CUSTOMER", "view"), masterDataController.ListCustomers)
+	api.Get("/customers/:id", authMiddleware, can("CUSTOMER", "view"), masterDataController.GetCustomer)
+	api.Post("/customers", authMiddleware, can("CUSTOMER", "create"), masterDataController.CreateCustomer)
+	api.Put("/customers/:id", authMiddleware, can("CUSTOMER", "update"), masterDataController.UpdateCustomer)
+	api.Patch("/customers/:id/status", authMiddleware, can("CUSTOMER", "update"), masterDataController.UpdateCustomerStatus)
+	api.Delete("/customers/:id", authMiddleware, can("CUSTOMER", "delete"), masterDataController.DeleteCustomer)
+
+	// =====================================================
+	// MASTER DATA - PROJECT
+	// =====================================================
+
+	api.Get("/projects/options", authMiddleware, masterDataController.ProjectOptions)
+
+	api.Get("/projects", authMiddleware, can("PROJECT", "view"), masterDataController.ListProjects)
+	api.Get("/projects/:id", authMiddleware, can("PROJECT", "view"), masterDataController.GetProject)
+	api.Post("/projects", authMiddleware, can("PROJECT", "create"), masterDataController.CreateProject)
+	api.Put("/projects/:id", authMiddleware, can("PROJECT", "update"), masterDataController.UpdateProject)
+	api.Patch("/projects/:id/status", authMiddleware, can("PROJECT", "update"), masterDataController.UpdateProjectStatus)
+	api.Delete("/projects/:id", authMiddleware, can("PROJECT", "delete"), masterDataController.DeleteProject)
+
+	// =====================================================
+	// MASTER DATA - MODULE
+	// =====================================================
+
+	api.Get("/modules", authMiddleware, can("MODULE", "view"), masterDataController.ListModules)
+	api.Get("/modules/:id", authMiddleware, can("MODULE", "view"), masterDataController.GetModule)
+	api.Post("/modules", authMiddleware, can("MODULE", "create"), masterDataController.CreateModule)
+	api.Put("/modules/:id", authMiddleware, can("MODULE", "update"), masterDataController.UpdateModule)
+	api.Patch("/modules/:id/status", authMiddleware, can("MODULE", "update"), masterDataController.UpdateModuleStatus)
+	api.Delete("/modules/:id", authMiddleware, can("MODULE", "delete"), masterDataController.DeleteModule)
 
 	port := strings.TrimSpace(os.Getenv("APP_PORT"))
 
