@@ -66,3 +66,13 @@ export const moduleService = {
     request("PATCH", `/modules/${id}/status`, { body: { is_active: isActive } }),
   remove: (id) => request("DELETE", `/modules/${id}`),
 };
+
+// ===== Master Employee =====
+export const employeeService = {
+  list: (params) => request("GET", "/employees", { params }),
+  create: (payload) => request("POST", "/employees", { body: payload }),
+  update: (id, payload) => request("PUT", `/employees/${id}`, { body: payload }),
+  setStatus: (id, isActive) =>
+    request("PATCH", `/employees/${id}/status`, { body: { is_active: isActive } }),
+  remove: (id) => request("DELETE", `/employees/${id}`),
+};

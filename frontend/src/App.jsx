@@ -14,6 +14,7 @@ import MainLayout from './layouts/MainLayout';
 import MasterCustomer from './pages/MasterCustomer';
 import MasterProject from './pages/MasterProject';
 import MasterModule from './pages/MasterModule';
+import MasterEmployee from './pages/MasterEmployee';
 
 // menu_path (dari tabel mst_menu) -> halaman React.
 // Menu yang belum ada di sini otomatis tampil sebagai <Placeholder />.
@@ -21,6 +22,7 @@ const PAGES = {
   '/master/customer': MasterCustomer,
   '/master/project': MasterProject,
   '/master/module': MasterModule,
+  '/master/employee': MasterEmployee,
   '/user-management/users': MasterUser,
   '/user-management/privilege': UserPrivilege,
 };

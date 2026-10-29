@@ -12,7 +12,7 @@
  Target Server Version : 160003 (160003)
  File Encoding         : 65001
 
- Date: 29/10/2026 10:02:24
+ Date: 29/10/2026 13:30:21
 */
 
 
@@ -200,13 +200,17 @@ CACHE 1
   "email" varchar(200) COLLATE "pg_catalog"."default",
   "is_active" bool NOT NULL DEFAULT true,
   "created_at" timestamptz(6) NOT NULL DEFAULT now(),
-  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "pic_phone" varchar(30) COLLATE "pg_catalog"."default",
+  "created_by" int8,
+  "updated_by" int8
 )
 ;
 
 -- ----------------------------
 -- Records of mst_customer
 -- ----------------------------
+INSERT INTO "public"."mst_customer" OVERRIDING SYSTEM VALUE VALUES (1, 'DOIT', 'PT Digital Optima Integra', 'Taman Cibodas Lippo Cikarang, Jl. Citarum Raya No.12, Cibatu, Cikarang Sel., Kabupaten Bekasi, Jawa Barat 17530', 'Pak Rangga', 'digitaloptimaintegra19@gmail.com', 't', '2026-10-28 21:25:19.669379-07', '2026-10-28 21:25:30.400039-07', '08222111029', 8, 8);
 
 -- ----------------------------
 -- Table structure for mst_employee
@@ -222,33 +226,34 @@ CACHE 1
 ),
   "employee_code" varchar(50) COLLATE "pg_catalog"."default" NOT NULL,
   "employee_name" varchar(150) COLLATE "pg_catalog"."default" NOT NULL,
-  "department" varchar(100) COLLATE "pg_catalog"."default",
   "email" varchar(200) COLLATE "pg_catalog"."default",
   "is_active" bool NOT NULL DEFAULT true,
   "created_at" timestamptz(6) NOT NULL DEFAULT now(),
-  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "created_by" int8,
+  "updated_by" int8
 )
 ;
 
 -- ----------------------------
 -- Records of mst_employee
 -- ----------------------------
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (1, 'repi', 'Dzaki Repi Nugroho', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (2, 'rangga', 'Rangga Adam', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (3, 'zidan', 'Dariaz Zidane', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (4, 'reza', 'Muh Reza Fahlevi', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (5, 'ricky', 'Yusuf Ricky Carel', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (6, 'irsyad', 'Irsyad Djamaludin', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (7, 'gingin', 'Ginulur Rahayu', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (8, 'ressa', 'Ressa Septian', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (9, 'erlang', 'Erlangga Juni', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (10, 'athar', 'Athar Fauzan', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (11, 'kamal', 'Mustofa Kamal', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (12, 'zaenal', 'Zaenal Arifin', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (13, 'akbar', 'Aulia Akbar', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (14, 'adi', 'Adi Panarimo', NULL, NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (15, 'andin', 'Andini', NULL, NULL, 't', '2026-10-25 20:28:06.658033-07', '2026-10-25 20:28:06.658033-07');
-INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (16, 'nesa', 'Nessa', NULL, NULL, 't', '2026-10-25 20:28:16.920006-07', '2026-10-25 20:28:16.920006-07');
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (1, 'repi', 'Dzaki Repi Nugroho', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (2, 'rangga', 'Rangga Adam', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (3, 'zidan', 'Dariaz Zidane', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (4, 'reza', 'Muh Reza Fahlevi', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (5, 'ricky', 'Yusuf Ricky Carel', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (6, 'irsyad', 'Irsyad Djamaludin', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (7, 'gingin', 'Ginulur Rahayu', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (8, 'ressa', 'Ressa Septian', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (9, 'erlang', 'Erlangga Juni', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (10, 'athar', 'Athar Fauzan', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (11, 'kamal', 'Mustofa Kamal', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (12, 'zaenal', 'Zaenal Arifin', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (13, 'akbar', 'Aulia Akbar', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (14, 'adi', 'Adi Panarimo', NULL, 't', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (15, 'andin', 'Andini', NULL, 't', '2026-10-25 20:28:06.658033-07', '2026-10-25 20:28:06.658033-07', NULL, NULL);
+INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (16, 'nesa', 'Nessa', NULL, 't', '2026-10-25 20:28:16.920006-07', '2026-10-25 20:28:16.920006-07', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for mst_menu
@@ -320,20 +325,23 @@ CACHE 1
   "description" text COLLATE "pg_catalog"."default",
   "is_active" bool NOT NULL DEFAULT true,
   "created_at" timestamptz(6) NOT NULL DEFAULT now(),
-  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "project_id" int8 NOT NULL,
+  "sort_order" int4 NOT NULL DEFAULT 0,
+  "created_by" int8,
+  "updated_by" int8
 )
 ;
 
 -- ----------------------------
 -- Records of mst_module
 -- ----------------------------
-INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (1, 'LOGIN', 'Login', NULL, 't', '2026-10-25 20:22:45.29106-07', '2026-10-25 20:22:45.29106-07');
-INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (2, 'DASHBOARD', 'Dashboard', NULL, 't', '2026-10-25 20:22:45.29106-07', '2026-10-25 20:22:45.29106-07');
-INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (3, 'MASTER_DATA', 'Master Data', NULL, 't', '2026-10-25 20:22:45.29106-07', '2026-10-25 20:22:45.29106-07');
-INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (4, 'TRANSACTION', 'Transaction', NULL, 't', '2026-10-25 20:22:45.29106-07', '2026-10-25 20:22:45.29106-07');
-INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (5, 'REPORT', 'Report', NULL, 't', '2026-10-25 20:22:45.29106-07', '2026-10-25 20:22:45.29106-07');
-INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (6, 'APPROVAL', 'Approval', NULL, 't', '2026-10-25 20:22:45.29106-07', '2026-10-25 20:22:45.29106-07');
-INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (7, 'SETTINGS', 'Settings', NULL, 't', '2026-10-25 20:22:45.29106-07', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (9, 'MOD0002', 'Overview', '-', 't', '2026-10-28 21:26:56.025312-07', '2026-10-28 21:26:56.025312-07', 1, 2, 8, 8);
+INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (8, 'MOD0001', 'Login', '-', 't', '2026-10-28 21:26:32.863885-07', '2026-10-28 21:27:03.786892-07', 1, 1, 8, 8);
+INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (10, 'MOD0003', 'Client Grup', '-', 't', '2026-10-28 21:28:00.882248-07', '2026-10-28 21:28:00.882248-07', 1, 3, 8, 8);
+INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (11, 'MOD0004', 'Tikets', '-', 't', '2026-10-28 21:28:27.318004-07', '2026-10-28 21:28:27.318004-07', 1, 4, 8, 8);
+INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (12, 'MOD0005', 'Performance', '-', 't', '2026-10-28 21:28:54.570867-07', '2026-10-28 21:28:54.570867-07', 1, 5, 8, 8);
+INSERT INTO "public"."mst_module" OVERRIDING SYSTEM VALUE VALUES (13, 'MOD0006', 'Internal Chat', '-', 't', '2026-10-28 21:29:12.61378-07', '2026-10-28 21:29:12.61378-07', 1, 6, 8, 8);
 
 -- ----------------------------
 -- Table structure for mst_project
@@ -351,17 +359,18 @@ CACHE 1
   "project_code" varchar(60) COLLATE "pg_catalog"."default" NOT NULL,
   "project_name" varchar(200) COLLATE "pg_catalog"."default" NOT NULL,
   "description" text COLLATE "pg_catalog"."default",
-  "start_date" date,
-  "end_date" date,
   "is_active" bool NOT NULL DEFAULT true,
   "created_at" timestamptz(6) NOT NULL DEFAULT now(),
-  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "created_by" int8,
+  "updated_by" int8
 )
 ;
 
 -- ----------------------------
 -- Records of mst_project
 -- ----------------------------
+INSERT INTO "public"."mst_project" OVERRIDING SYSTEM VALUE VALUES (1, 1, 'SCS', 'DOIT Smart Customer Service', 'Overview BOT Project In Customer', 't', '2026-10-28 21:25:52.825552-07', '2026-10-28 21:25:52.825552-07', 8, 8);
 
 -- ----------------------------
 -- Table structure for mst_role
@@ -769,7 +778,7 @@ CACHE 1
 -- ----------------------------
 ALTER SEQUENCE "public"."mst_customer_customer_id_seq"
 OWNED BY "public"."mst_customer"."customer_id";
-SELECT setval('"public"."mst_customer_customer_id_seq"', 1, false);
+SELECT setval('"public"."mst_customer_customer_id_seq"', 1, true);
 
 -- ----------------------------
 -- Alter sequences owned by
@@ -790,14 +799,14 @@ SELECT setval('"public"."mst_menu_menu_id_seq"', 26, true);
 -- ----------------------------
 ALTER SEQUENCE "public"."mst_module_module_id_seq"
 OWNED BY "public"."mst_module"."module_id";
-SELECT setval('"public"."mst_module_module_id_seq"', 7, true);
+SELECT setval('"public"."mst_module_module_id_seq"', 13, true);
 
 -- ----------------------------
 -- Alter sequences owned by
 -- ----------------------------
 ALTER SEQUENCE "public"."mst_project_project_id_seq"
 OWNED BY "public"."mst_project"."project_id";
-SELECT setval('"public"."mst_project_project_id_seq"', 1, false);
+SELECT setval('"public"."mst_project_project_id_seq"', 1, true);
 
 -- ----------------------------
 -- Alter sequences owned by
@@ -872,7 +881,14 @@ SELECT setval('"public"."uat_test_execution_execution_id_seq"', 1, false);
 -- ----------------------------
 -- Auto increment value for mst_customer
 -- ----------------------------
-SELECT setval('"public"."mst_customer_customer_id_seq"', 1, false);
+SELECT setval('"public"."mst_customer_customer_id_seq"', 1, true);
+
+-- ----------------------------
+-- Indexes structure for table mst_customer
+-- ----------------------------
+CREATE UNIQUE INDEX "uq_mst_customer_code" ON "public"."mst_customer" USING btree (
+  upper(customer_code::text) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
 
 -- ----------------------------
 -- Uniques structure for table mst_customer
@@ -888,6 +904,16 @@ ALTER TABLE "public"."mst_customer" ADD CONSTRAINT "mst_customer_pkey" PRIMARY K
 -- Auto increment value for mst_employee
 -- ----------------------------
 SELECT setval('"public"."mst_employee_employee_id_seq"', 16, true);
+
+-- ----------------------------
+-- Indexes structure for table mst_employee
+-- ----------------------------
+CREATE UNIQUE INDEX "uq_mst_employee_code" ON "public"."mst_employee" USING btree (
+  upper(employee_code::text) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+CREATE UNIQUE INDEX "uq_mst_employee_email" ON "public"."mst_employee" USING btree (
+  lower(email::text) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+) WHERE email IS NOT NULL;
 
 -- ----------------------------
 -- Uniques structure for table mst_employee
@@ -922,12 +948,18 @@ ALTER TABLE "public"."mst_menu" ADD CONSTRAINT "mst_menu_pkey" PRIMARY KEY ("men
 -- ----------------------------
 -- Auto increment value for mst_module
 -- ----------------------------
-SELECT setval('"public"."mst_module_module_id_seq"', 7, true);
+SELECT setval('"public"."mst_module_module_id_seq"', 13, true);
 
 -- ----------------------------
--- Uniques structure for table mst_module
+-- Indexes structure for table mst_module
 -- ----------------------------
-ALTER TABLE "public"."mst_module" ADD CONSTRAINT "mst_module_module_code_key" UNIQUE ("module_code");
+CREATE INDEX "ix_mst_module_project" ON "public"."mst_module" USING btree (
+  "project_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
+CREATE UNIQUE INDEX "uq_mst_module_project_code" ON "public"."mst_module" USING btree (
+  "project_id" "pg_catalog"."int8_ops" ASC NULLS LAST,
+  upper(module_code::text) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
 
 -- ----------------------------
 -- Primary Key structure for table mst_module
@@ -937,13 +969,19 @@ ALTER TABLE "public"."mst_module" ADD CONSTRAINT "mst_module_pkey" PRIMARY KEY (
 -- ----------------------------
 -- Auto increment value for mst_project
 -- ----------------------------
-SELECT setval('"public"."mst_project_project_id_seq"', 1, false);
+SELECT setval('"public"."mst_project_project_id_seq"', 1, true);
 
 -- ----------------------------
 -- Indexes structure for table mst_project
 -- ----------------------------
 CREATE INDEX "idx_project_customer" ON "public"."mst_project" USING btree (
   "customer_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
+CREATE INDEX "ix_mst_project_customer" ON "public"."mst_project" USING btree (
+  "customer_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
+CREATE UNIQUE INDEX "uq_mst_project_code" ON "public"."mst_project" USING btree (
+  upper(project_code::text) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
 );
 CREATE UNIQUE INDEX "uq_project_customer_name_active" ON "public"."mst_project" USING btree (
   "customer_id" "pg_catalog"."int8_ops" ASC NULLS LAST,
@@ -955,11 +993,6 @@ CREATE UNIQUE INDEX "uq_project_customer_name_active" ON "public"."mst_project" 
 -- ----------------------------
 ALTER TABLE "public"."mst_project" ADD CONSTRAINT "mst_project_project_code_key" UNIQUE ("project_code");
 ALTER TABLE "public"."mst_project" ADD CONSTRAINT "mst_project_project_id_customer_id_key" UNIQUE ("project_id", "customer_id");
-
--- ----------------------------
--- Checks structure for table mst_project
--- ----------------------------
-ALTER TABLE "public"."mst_project" ADD CONSTRAINT "chk_project_dates" CHECK (end_date IS NULL OR start_date IS NULL OR end_date >= start_date);
 
 -- ----------------------------
 -- Primary Key structure for table mst_project
@@ -1239,8 +1272,14 @@ ALTER TABLE "public"."uat_test_execution" ADD CONSTRAINT "uat_test_execution_pke
 ALTER TABLE "public"."mst_menu" ADD CONSTRAINT "mst_menu_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "public"."mst_menu" ("menu_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- ----------------------------
+-- Foreign Keys structure for table mst_module
+-- ----------------------------
+ALTER TABLE "public"."mst_module" ADD CONSTRAINT "fk_mst_module_project" FOREIGN KEY ("project_id") REFERENCES "public"."mst_project" ("project_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
+
+-- ----------------------------
 -- Foreign Keys structure for table mst_project
 -- ----------------------------
+ALTER TABLE "public"."mst_project" ADD CONSTRAINT "fk_mst_project_customer" FOREIGN KEY ("customer_id") REFERENCES "public"."mst_customer" ("customer_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
 ALTER TABLE "public"."mst_project" ADD CONSTRAINT "mst_project_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "public"."mst_customer" ("customer_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- ----------------------------
@@ -1268,6 +1307,7 @@ ALTER TABLE "public"."mst_test_step" ADD CONSTRAINT "mst_test_step_created_by_fk
 -- ----------------------------
 -- Foreign Keys structure for table mst_user
 -- ----------------------------
+ALTER TABLE "public"."mst_user" ADD CONSTRAINT "fk_mst_user_employee" FOREIGN KEY ("employee_id") REFERENCES "public"."mst_employee" ("employee_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
 ALTER TABLE "public"."mst_user" ADD CONSTRAINT "mst_user_employee_id_fkey" FOREIGN KEY ("employee_id") REFERENCES "public"."mst_employee" ("employee_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 ALTER TABLE "public"."mst_user" ADD CONSTRAINT "mst_user_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "public"."mst_role" ("role_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 

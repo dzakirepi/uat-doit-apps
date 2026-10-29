@@ -89,10 +89,9 @@ func main() {
 	}
 
 	userManagementController := controllers.NewUserManagementController(config.DB)
-
 	privilegeController := controllers.NewPrivilegeController(config.DB)
-
 	masterDataController := controllers.NewMasterDataController(config.DB)
+	employeeController := controllers.NewEmployeeController(config.DB)
 
 	// ========================================
 	// INITIALIZE MIDDLEWARE
@@ -231,6 +230,17 @@ func main() {
 	api.Put("/modules/:id", authMiddleware, can("MODULE", "update"), masterDataController.UpdateModule)
 	api.Patch("/modules/:id/status", authMiddleware, can("MODULE", "update"), masterDataController.UpdateModuleStatus)
 	api.Delete("/modules/:id", authMiddleware, can("MODULE", "delete"), masterDataController.DeleteModule)
+
+	// =====================================================
+	// MASTER DATA - EMPLOYEE
+	// =====================================================
+
+	api.Get("/employees", authMiddleware, can("EMPLOYEE", "view"), employeeController.List)
+	api.Get("/employees/:id", authMiddleware, can("EMPLOYEE", "view"), employeeController.Get)
+	api.Post("/employees", authMiddleware, can("EMPLOYEE", "create"), employeeController.Create)
+	api.Put("/employees/:id", authMiddleware, can("EMPLOYEE", "update"), employeeController.Update)
+	api.Patch("/employees/:id/status", authMiddleware, can("EMPLOYEE", "update"), employeeController.UpdateStatus)
+	api.Delete("/employees/:id", authMiddleware, can("EMPLOYEE", "delete"), employeeController.Delete)
 
 	port := strings.TrimSpace(os.Getenv("APP_PORT"))
 
