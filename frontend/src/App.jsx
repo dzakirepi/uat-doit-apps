@@ -111,6 +111,18 @@ function AppRoutes() {
         {/* Fallback jika user tidak punya hak akses menu apa pun */}
         <Route path="no-menu" element={<Placeholder />} />
 
+        {/* CREATE INTERNAL UAT */}
+        <Route path="/uat/internal/create"  element={<UATForm type="INTERNAL" />}/>
+
+        {/* CREATE EXTERNAL UAT */}
+        <Route path="/uat/external/create"  element={<UATForm type="EXTERNAL" />}  />
+
+        {/* EDIT UAT */}
+        <Route path="/uat/:id/edit" element={<UATForm />} />
+
+        {/* DETAIL UAT */}
+        <Route path="/uat/:id" element={<UATDetail />} />
+
         {/* Rute salah di dalam layout */}
         <Route path="*" element={<Navigate to={defaultProtectedRoute} replace />} />
       </Route>

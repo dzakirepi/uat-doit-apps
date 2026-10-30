@@ -92,7 +92,10 @@ func main() {
 	privilegeController := controllers.NewPrivilegeController(config.DB)
 	masterDataController := controllers.NewMasterDataController(config.DB)
 	employeeController := controllers.NewEmployeeController(config.DB)
-
+	uatMasterController := controllers.NewUATMasterController(config.DB)
+	uatController := controllers.NewUATController(config.DB)
+	uatTestingController := controllers.NewUATTestingController(config.DB)
+	uatApprovalController := controllers.NewUATApprovalController(config.DB)
 	// ========================================
 	// INITIALIZE MIDDLEWARE
 	// ========================================
@@ -242,6 +245,84 @@ func main() {
 	api.Patch("/employees/:id/status", authMiddleware, can("EMPLOYEE", "update"), employeeController.UpdateStatus)
 	api.Delete("/employees/:id", authMiddleware, can("EMPLOYEE", "delete"), employeeController.Delete)
 
+	// =====================================================
+	// UAT MASTER OPTIONS
+	// =====================================================
+
+	uatMasters := api.Group("/uat/masters", authMiddleware)
+
+	uatMasters.Get("/customers", uatMasterController.Customers)
+	uatMasters.Get("/projects", uatMasterController.Projects)
+	uatMasters.Get("/modules", uatMasterController.Modules)
+	uatMasters.Get("/features", uatMasterController.Features)
+	uatMasters.Get("/scenarios", uatMasterController.Scenarios)
+	uatMasters.Get("/steps", uatMasterController.Steps)
+	uatMasters.Get("/employees", uatMasterController.Employees)
+
+	// =====================================================
+	// UAT CRUD
+	// =====================================================
+
+	// Semua endpoint memerlukan login.
+	// Tambahkan can(...) untuk operasi mutasi setelah
+	// menu_code UAT dan permission-nya diverifikasi.
+
+	api.Get(
+		"/uat/:id",
+		authMiddleware,
+		uatController.Get,
+	)
+
+	api.Post(
+		"/uat",
+		authMiddleware,
+		uatController.Create,
+	)
+
+	api.Put(
+		"/uat/:id",
+		authMiddleware,
+		uatController.Update,
+	)
+
+	api.Delete(
+		"/uat/:id",
+		authMiddleware,
+		uatController.Delete,
+	)
+
+	api.Post(
+		"/uat/test-cases/:detail_id/execute",
+		authMiddleware,
+		uatTestingController.Execute,
+	)
+
+	// =====================================================
+	// UAT APPROVAL
+	// =====================================================
+
+	// Submit for Approval
+	api.Post(
+		"/uat/:id/submit-approval",
+		authMiddleware,
+		uatApprovalController.SubmitApproval,
+	)
+
+	// Approval History
+	api.Get(
+		"/uat/:id/approval-history",
+		authMiddleware,
+		uatApprovalController.History,
+	)
+
+	// Approve / Reject / Request Revision
+	// WAJIB memakai permission approval sebelum route diaktifkan.
+	api.Post(
+		"/uat/:id/decision",
+		authMiddleware,
+		can("UAT_APPROVAL", "approve"),
+		uatApprovalController.Decide,
+	)
 	port := strings.TrimSpace(os.Getenv("APP_PORT"))
 
 	if port == "" {
