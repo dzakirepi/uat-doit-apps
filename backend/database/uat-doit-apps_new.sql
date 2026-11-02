@@ -12,7 +12,7 @@
  Target Server Version : 160003 (160003)
  File Encoding         : 65001
 
- Date: 29/10/2026 14:02:33
+ Date: 02/11/2026 14:47:58
 */
 
 
@@ -98,17 +98,6 @@ CACHE 1;
 -- ----------------------------
 DROP SEQUENCE IF EXISTS "public"."mst_test_scenario_scenario_id_seq";
 CREATE SEQUENCE "public"."mst_test_scenario_scenario_id_seq" 
-INCREMENT 1
-MINVALUE  1
-MAXVALUE 9223372036854775807
-START 1
-CACHE 1;
-
--- ----------------------------
--- Sequence structure for mst_test_step_step_id_seq
--- ----------------------------
-DROP SEQUENCE IF EXISTS "public"."mst_test_step_step_id_seq";
-CREATE SEQUENCE "public"."mst_test_step_step_id_seq" 
 INCREMENT 1
 MINVALUE  1
 MAXVALUE 9223372036854775807
@@ -283,7 +272,6 @@ INSERT INTO "public"."mst_employee" OVERRIDING SYSTEM VALUE VALUES (16, 'nesa', 
 DROP TABLE IF EXISTS "public"."mst_feature";
 CREATE TABLE "public"."mst_feature" (
   "feature_id" int8 NOT NULL DEFAULT nextval('mst_feature_feature_id_seq'::regclass),
-  "module_id" int8 NOT NULL,
   "feature_name" varchar(200) COLLATE "pg_catalog"."default" NOT NULL,
   "description" text COLLATE "pg_catalog"."default",
   "is_active" bool NOT NULL DEFAULT true,
@@ -297,6 +285,28 @@ CREATE TABLE "public"."mst_feature" (
 -- ----------------------------
 -- Records of mst_feature
 -- ----------------------------
+INSERT INTO "public"."mst_feature" VALUES (1, 'Bulk Update', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (2, 'Currency / Rate', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (3, 'Data Integration', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (4, 'Data List', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (5, 'Date Filter', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (6, 'Document Detail', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (7, 'Document Number', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (8, 'Document Preview', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (9, 'Document Status', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (10, 'Export Data', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (11, 'Field Password', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (12, 'Field Username', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (13, 'Form Input', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (14, 'Generate Document', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (15, 'Journal Balance', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (16, 'Journal Data', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (17, 'Load Data', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (18, 'Numeric Input', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (19, 'Price / Discount', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (20, 'Quantity', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (21, 'Save / Edit Data', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
+INSERT INTO "public"."mst_feature" VALUES (22, 'Stock Quantity', NULL, 't', 8, 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08');
 
 -- ----------------------------
 -- Table structure for mst_menu
@@ -327,6 +337,8 @@ CACHE 1
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (17, 25, 'MASTER_USER', 'Master User', '/user-management/users', 'UserRound', 1, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (15, 25, 'USER_PRIVILEGE', 'User Privilege', '/user-management/privilege', 'Menu', 3, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (16, 25, 'ROLE', 'Master Role', '/user/roles', 'Shield', 2, 'f', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (19, 6, 'STEP', 'Master Test Steps', '/master/step', 'ListOrdered', 5, 'f', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (27, 6, 'FITUR', 'Master Fitur', '/master/fitur', 'ListChecks', 7, 'f', '2026-11-01 20:26:13.92817-08');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (23, 6, 'CUSTOMER', 'Master Customer', '/master/customer', 'Building', 1, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (22, 6, 'PROJECT', 'Master Project', '/master/project', 'Folder', 2, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (21, 6, 'MODULE', 'Master Module', '/master/module', 'Boxes', 3, 't', '2026-10-25 20:22:45.29106-07');
@@ -346,7 +358,6 @@ INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (1, NULL, 'DASHBO
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (6, NULL, 'MASTER_DATA', 'Master Data', NULL, 'Database', 2, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (24, NULL, 'UAT_REPORT_MAIN', 'UAT Report', '/reports/uat', 'FileText', 3, 't', '2026-10-27 00:35:43.438675-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (20, 6, 'SCENARIO', 'Master Test Scenario', '/master/scenario', 'ListChecks', 4, 't', '2026-10-25 20:22:45.29106-07');
-INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (19, 6, 'STEP', 'Master Test Steps', '/master/step', 'ListOrdered', 5, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (18, 6, 'EMPLOYEE', 'Master Employee', '/master/employee', 'Users', 6, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (26, NULL, 'LOG_TRAIL', 'Log Trail', '/log-trail', 'History', 5, 't', '2026-10-27 00:35:43.438675-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (25, NULL, 'USER_MANAGEMENT', 'User Management', NULL, 'Users', 4, 't', '2026-10-27 00:35:43.438675-07');
@@ -501,6 +512,9 @@ INSERT INTO "public"."mst_role_menu" VALUES (3, 19, 't', 't', 't', 't', 't', 't'
 INSERT INTO "public"."mst_role_menu" VALUES (3, 18, 't', 't', 't', 't', 't', 't', 't');
 INSERT INTO "public"."mst_role_menu" VALUES (3, 26, 't', 't', 't', 't', 't', 't', 't');
 INSERT INTO "public"."mst_role_menu" VALUES (3, 25, 't', 't', 't', 't', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 27, 't', 't', 't', 't', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 27, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 27, 't', 't', 't', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (1, 22, 't', 'f', 'f', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (2, 22, 't', 't', 't', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (1, 21, 't', 'f', 'f', 'f', 'f', 'f', 'f');
@@ -529,21 +543,6 @@ INSERT INTO "public"."mst_role_menu" VALUES (2, 16, 't', 't', 't', 't', 'f', 'f'
 INSERT INTO "public"."mst_role_menu" VALUES (2, 15, 't', 't', 't', 't', 'f', 'f', 'f');
 
 -- ----------------------------
--- Table structure for mst_scenario_step
--- ----------------------------
-DROP TABLE IF EXISTS "public"."mst_scenario_step";
-CREATE TABLE "public"."mst_scenario_step" (
-  "scenario_id" int8 NOT NULL,
-  "step_id" int8 NOT NULL,
-  "step_order" int4 NOT NULL
-)
-;
-
--- ----------------------------
--- Records of mst_scenario_step
--- ----------------------------
-
--- ----------------------------
 -- Table structure for mst_test_scenario
 -- ----------------------------
 DROP TABLE IF EXISTS "public"."mst_test_scenario";
@@ -561,37 +560,37 @@ CACHE 1
   "created_by" int8,
   "created_at" timestamptz(6) NOT NULL DEFAULT now(),
   "updated_at" timestamptz(6) NOT NULL DEFAULT now(),
-  "feature_id" int8
+  "updated_by" int8
 )
 ;
 
 -- ----------------------------
 -- Records of mst_test_scenario
 -- ----------------------------
-
--- ----------------------------
--- Table structure for mst_test_step
--- ----------------------------
-DROP TABLE IF EXISTS "public"."mst_test_step";
-CREATE TABLE "public"."mst_test_step" (
-  "step_id" int8 NOT NULL GENERATED ALWAYS AS IDENTITY (
-INCREMENT 1
-MINVALUE  1
-MAXVALUE 9223372036854775807
-START 1
-CACHE 1
-),
-  "step_description" text COLLATE "pg_catalog"."default" NOT NULL,
-  "is_active" bool NOT NULL DEFAULT true,
-  "created_by" int8,
-  "created_at" timestamptz(6) NOT NULL DEFAULT now(),
-  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
-)
-;
-
--- ----------------------------
--- Records of mst_test_step
--- ----------------------------
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (1, 'Isi selain email/username/nik', NULL, 't', 8, '2026-11-01 23:23:47.109788-08', '2026-11-01 23:23:47.109788-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (2, 'Validasi @ atau domain', NULL, 't', 8, '2026-11-01 23:24:08.073719-08', '2026-11-01 23:24:08.073719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (3, 'Validasi karakter', NULL, 't', 8, '2026-11-01 23:24:32.92902-08', '2026-11-01 23:24:32.92902-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (4, 'Pastikan angka desimal dan format quantity terbaca dengan benar', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (5, 'Pastikan data berhasil disimpan dan di tampilkan sesuai input', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (6, 'Pastikan data hasil export sesuai data dan filter pada sistem', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (7, 'Pastikan data jurnal tersimpan dan tampil sesuai input', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (8, 'Pastikan data tampil sesuai data yang di simpan', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (9, 'Pastikan data transaksi muncul pada proses atau menu terkait', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (10, 'Pastikan detail transaksi tampil dan dapat disimpan', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (11, 'Pastikan dokumen tidak tergenerate lebih dari satu kali', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (12, 'Pastikan filter tanggal menampilkan data sesuai periode transaksi', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (13, 'Pastikan jumlah stok dan saldo transaksi dihitung dengan benar', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (14, 'Pastikan nilai dan tampilan dokumen sesuai data transaksi', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (15, 'Pastikan nilai debit dan kredit seimbang', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (16, 'Pastikan nilai transaksi sesuai mata uang dan rate yang berlaku', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (17, 'Pastikan nomor dokumen tidak duplikat', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (18, 'Pastikan perhitungan harga dan diskon sesuai', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (19, 'Pastikan perubahan data tersimpan dengan benar', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (20, 'Pastikan proses update seluruh data berhasil sesuai pilihan', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (21, 'Pastikan quantity konsisten antara input, penyimpanan, dan preview', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (22, 'Pastikan status dokumen berubah sesuai proses transaksi', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (23, 'Periksa force close aplikasi', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
+INSERT INTO "public"."mst_test_scenario" OVERRIDING SYSTEM VALUE VALUES (24, 'Periksa loading lama', NULL, 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 8);
 
 -- ----------------------------
 -- Table structure for mst_test_steps
@@ -604,13 +603,40 @@ CREATE TABLE "public"."mst_test_steps" (
   "is_active" bool NOT NULL DEFAULT true,
   "created_by" int8,
   "created_at" timestamptz(6) NOT NULL DEFAULT now(),
-  "updated_at" timestamptz(6) NOT NULL DEFAULT now()
+  "updated_at" timestamptz(6) NOT NULL DEFAULT now(),
+  "step_no" int4 NOT NULL DEFAULT 1,
+  "expected_result" text COLLATE "pg_catalog"."default",
+  "updated_by" int8
 )
 ;
 
 -- ----------------------------
 -- Records of mst_test_steps
 -- ----------------------------
+INSERT INTO "public"."mst_test_steps" VALUES (1, 1, 'Tambahin Field', 't', 8, '2026-11-01 23:25:50.091156-08', '2026-11-01 23:25:50.091156-08', 1, 'Bisa menambahkan Data Dengan aman tampa error', 8);
+INSERT INTO "public"."mst_test_steps" VALUES (2, 20, 'Pilih beberapa data dan periksa apakah seluruh data berhasil diperbarui.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (3, 11, 'Generate dokumen satu kali dan periksa apakah dokumen tersimpan satu kali saja.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (4, 17, 'Periksa apakah nomor dokumen baru berbeda dari nomor yang sudah digunakan.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (5, 12, 'Atur rentang tanggal dan periksa apakah data yang tampil sesuai periode yang dipilih.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (6, 10, 'Buka detail transaksi dan periksa apakah data tampil serta dapat disimpan.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (7, 18, 'Periksa kesesuaian perhitungan harga dan diskon pada transaksi.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (8, 2, 'Uji validasi simbol @ dan domain pada input email.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (9, 15, 'Periksa apakah total debit dan kredit pada jurnal seimbang.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (10, 13, 'Periksa kesesuaian saldo stok sebelum dan sesudah transaksi.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (11, 21, 'Bandingkan quantity saat input, setelah disimpan, dan pada preview dokumen.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (12, 5, 'Tambahkan data baru dan periksa apakah data berhasil tersimpan sesuai input.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (13, 19, 'Tambahkan dan edit data, lalu periksa apakah perubahan berhasil tersimpan.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (14, 24, 'Periksa waktu loading hingga data dashboard berhasil ditampilkan.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (15, 8, 'Periksa apakah data yang sudah tersimpan muncul pada daftar data.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (16, 6, 'Export data dengan filter tertentu dan bandingkan hasil Excel dengan data pada sistem.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (17, 16, 'Periksa kesesuaian harga berdasarkan mata uang dan rate transaksi.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (18, 4, 'Uji input angka bulat dan desimal, termasuk penggunaan koma, lalu periksa nilai setelah disimpan.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (19, 23, 'Periksa apakah aplikasi mengalami force close saat dashboard dibuka.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (20, 22, 'Periksa perubahan status dokumen setelah setiap proses transaksi.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (21, 3, 'Uji input password menggunakan kombinasi huruf, angka, dan simbol.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (22, 14, 'Bandingkan nilai dan tampilan pada preview PDF dengan data transaksi.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (23, 9, 'Periksa apakah data transaksi muncul pada menu terkait setelah proses selesai.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
+INSERT INTO "public"."mst_test_steps" VALUES (24, 7, 'Tambahkan dan edit jurnal, lalu periksa kesesuaian data setelah disimpan.', 't', 8, '2026-11-01 23:31:23.254719-08', '2026-11-01 23:31:23.254719-08', 1, NULL, 8);
 
 -- ----------------------------
 -- Table structure for mst_user
@@ -655,8 +681,8 @@ INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (12, 5, 2, 'ricky
 INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (13, 4, 2, 'reza', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
 INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (18, 16, 1, 'nesa', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:29:14.852914-07', '2026-10-25 20:29:14.852914-07', 'f', NULL, NULL);
 INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (14, 2, 2, 'rangga', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-10-28 00:00:22.820912-07', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (8, 1, 3, 'repi', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-10-28 18:48:58.550015-07', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
 INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (17, 15, 1, 'andini', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-10-28 00:02:26.88441-07', '2026-10-25 20:29:05.917378-07', '2026-10-28 19:58:05.878993-07', 'f', NULL, 8);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (8, 1, 3, 'repi', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-11-01 18:11:21.40755-08', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_document_counter
@@ -862,14 +888,14 @@ SELECT setval('"public"."mst_employee_employee_id_seq"', 16, true);
 -- ----------------------------
 ALTER SEQUENCE "public"."mst_feature_feature_id_seq"
 OWNED BY "public"."mst_feature"."feature_id";
-SELECT setval('"public"."mst_feature_feature_id_seq"', 1, false);
+SELECT setval('"public"."mst_feature_feature_id_seq"', 22, true);
 
 -- ----------------------------
 -- Alter sequences owned by
 -- ----------------------------
 ALTER SEQUENCE "public"."mst_menu_menu_id_seq"
 OWNED BY "public"."mst_menu"."menu_id";
-SELECT setval('"public"."mst_menu_menu_id_seq"', 26, true);
+SELECT setval('"public"."mst_menu_menu_id_seq"', 27, true);
 
 -- ----------------------------
 -- Alter sequences owned by
@@ -897,21 +923,14 @@ SELECT setval('"public"."mst_role_role_id_seq"', 3, true);
 -- ----------------------------
 ALTER SEQUENCE "public"."mst_test_scenario_scenario_id_seq"
 OWNED BY "public"."mst_test_scenario"."scenario_id";
-SELECT setval('"public"."mst_test_scenario_scenario_id_seq"', 1, false);
-
--- ----------------------------
--- Alter sequences owned by
--- ----------------------------
-ALTER SEQUENCE "public"."mst_test_step_step_id_seq"
-OWNED BY "public"."mst_test_step"."step_id";
-SELECT setval('"public"."mst_test_step_step_id_seq"', 1, false);
+SELECT setval('"public"."mst_test_scenario_scenario_id_seq"', 24, true);
 
 -- ----------------------------
 -- Alter sequences owned by
 -- ----------------------------
 ALTER SEQUENCE "public"."mst_test_steps_step_id_seq"
 OWNED BY "public"."mst_test_steps"."step_id";
-SELECT setval('"public"."mst_test_steps_step_id_seq"', 1, false);
+SELECT setval('"public"."mst_test_steps_step_id_seq"', 24, true);
 
 -- ----------------------------
 -- Alter sequences owned by
@@ -1012,12 +1031,8 @@ ALTER TABLE "public"."mst_employee" ADD CONSTRAINT "mst_employee_pkey" PRIMARY K
 -- ----------------------------
 -- Indexes structure for table mst_feature
 -- ----------------------------
-CREATE INDEX "idx_mst_feature_module" ON "public"."mst_feature" USING btree (
-  "module_id" "pg_catalog"."int8_ops" ASC NULLS LAST
-);
-CREATE UNIQUE INDEX "uq_mst_feature_module_name" ON "public"."mst_feature" USING btree (
-  "module_id" "pg_catalog"."int8_ops" ASC NULLS LAST,
-  lower(TRIM(BOTH FROM feature_name)) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+CREATE UNIQUE INDEX "uq_mst_feature_name" ON "public"."mst_feature" USING btree (
+  lower(feature_name::text) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
 );
 
 -- ----------------------------
@@ -1028,7 +1043,7 @@ ALTER TABLE "public"."mst_feature" ADD CONSTRAINT "mst_feature_pkey" PRIMARY KEY
 -- ----------------------------
 -- Auto increment value for mst_menu
 -- ----------------------------
-SELECT setval('"public"."mst_menu_menu_id_seq"', 26, true);
+SELECT setval('"public"."mst_menu_menu_id_seq"', 27, true);
 
 -- ----------------------------
 -- Uniques structure for table mst_menu
@@ -1135,30 +1150,15 @@ CREATE UNIQUE INDEX "uq_mst_role_menu_role_menu" ON "public"."mst_role_menu" USI
 ALTER TABLE "public"."mst_role_menu" ADD CONSTRAINT "mst_role_menu_pkey" PRIMARY KEY ("role_id", "menu_id");
 
 -- ----------------------------
--- Uniques structure for table mst_scenario_step
--- ----------------------------
-ALTER TABLE "public"."mst_scenario_step" ADD CONSTRAINT "mst_scenario_step_scenario_id_step_id_key" UNIQUE ("scenario_id", "step_id");
-
--- ----------------------------
--- Checks structure for table mst_scenario_step
--- ----------------------------
-ALTER TABLE "public"."mst_scenario_step" ADD CONSTRAINT "mst_scenario_step_step_order_check" CHECK (step_order > 0);
-
--- ----------------------------
--- Primary Key structure for table mst_scenario_step
--- ----------------------------
-ALTER TABLE "public"."mst_scenario_step" ADD CONSTRAINT "mst_scenario_step_pkey" PRIMARY KEY ("scenario_id", "step_order");
-
--- ----------------------------
 -- Auto increment value for mst_test_scenario
 -- ----------------------------
-SELECT setval('"public"."mst_test_scenario_scenario_id_seq"', 1, false);
+SELECT setval('"public"."mst_test_scenario_scenario_id_seq"', 24, true);
 
 -- ----------------------------
 -- Indexes structure for table mst_test_scenario
 -- ----------------------------
-CREATE INDEX "idx_mst_test_scenario_feature" ON "public"."mst_test_scenario" USING btree (
-  "feature_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+CREATE UNIQUE INDEX "uq_mst_test_scenario_name" ON "public"."mst_test_scenario" USING btree (
+  lower(scenario_name::text) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
 );
 CREATE UNIQUE INDEX "uq_scenario_name" ON "public"."mst_test_scenario" USING btree (
   lower(TRIM(BOTH FROM scenario_name)) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
@@ -1170,27 +1170,14 @@ CREATE UNIQUE INDEX "uq_scenario_name" ON "public"."mst_test_scenario" USING btr
 ALTER TABLE "public"."mst_test_scenario" ADD CONSTRAINT "mst_test_scenario_pkey" PRIMARY KEY ("scenario_id");
 
 -- ----------------------------
--- Auto increment value for mst_test_step
--- ----------------------------
-SELECT setval('"public"."mst_test_step_step_id_seq"', 1, false);
-
--- ----------------------------
--- Indexes structure for table mst_test_step
--- ----------------------------
-CREATE UNIQUE INDEX "uq_step_description" ON "public"."mst_test_step" USING btree (
-  lower(TRIM(BOTH FROM step_description)) COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
-);
-
--- ----------------------------
--- Primary Key structure for table mst_test_step
--- ----------------------------
-ALTER TABLE "public"."mst_test_step" ADD CONSTRAINT "mst_test_step_pkey" PRIMARY KEY ("step_id");
-
--- ----------------------------
 -- Indexes structure for table mst_test_steps
 -- ----------------------------
 CREATE INDEX "idx_mst_test_steps_scenario" ON "public"."mst_test_steps" USING btree (
   "scenario_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
+CREATE INDEX "ix_mst_test_steps_scenario" ON "public"."mst_test_steps" USING btree (
+  "scenario_id" "pg_catalog"."int8_ops" ASC NULLS LAST,
+  "step_no" "pg_catalog"."int4_ops" ASC NULLS LAST
 );
 
 -- ----------------------------
@@ -1383,11 +1370,6 @@ ALTER TABLE "public"."uat_test_execution" ADD CONSTRAINT "uat_test_execution_att
 ALTER TABLE "public"."uat_test_execution" ADD CONSTRAINT "uat_test_execution_pkey" PRIMARY KEY ("execution_id");
 
 -- ----------------------------
--- Foreign Keys structure for table mst_feature
--- ----------------------------
-ALTER TABLE "public"."mst_feature" ADD CONSTRAINT "mst_feature_module_id_fkey" FOREIGN KEY ("module_id") REFERENCES "public"."mst_module" ("module_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
-
--- ----------------------------
 -- Foreign Keys structure for table mst_menu
 -- ----------------------------
 ALTER TABLE "public"."mst_menu" ADD CONSTRAINT "mst_menu_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "public"."mst_menu" ("menu_id") ON DELETE RESTRICT ON UPDATE NO ACTION;
@@ -1410,25 +1392,14 @@ ALTER TABLE "public"."mst_role_menu" ADD CONSTRAINT "mst_role_menu_menu_id_fkey"
 ALTER TABLE "public"."mst_role_menu" ADD CONSTRAINT "mst_role_menu_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "public"."mst_role" ("role_id") ON DELETE CASCADE ON UPDATE NO ACTION;
 
 -- ----------------------------
--- Foreign Keys structure for table mst_scenario_step
--- ----------------------------
-ALTER TABLE "public"."mst_scenario_step" ADD CONSTRAINT "mst_scenario_step_scenario_id_fkey" FOREIGN KEY ("scenario_id") REFERENCES "public"."mst_test_scenario" ("scenario_id") ON DELETE CASCADE ON UPDATE NO ACTION;
-ALTER TABLE "public"."mst_scenario_step" ADD CONSTRAINT "mst_scenario_step_step_id_fkey" FOREIGN KEY ("step_id") REFERENCES "public"."mst_test_step" ("step_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
-
--- ----------------------------
 -- Foreign Keys structure for table mst_test_scenario
 -- ----------------------------
-ALTER TABLE "public"."mst_test_scenario" ADD CONSTRAINT "fk_mst_test_scenario_feature" FOREIGN KEY ("feature_id") REFERENCES "public"."mst_feature" ("feature_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 ALTER TABLE "public"."mst_test_scenario" ADD CONSTRAINT "mst_test_scenario_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
-
--- ----------------------------
--- Foreign Keys structure for table mst_test_step
--- ----------------------------
-ALTER TABLE "public"."mst_test_step" ADD CONSTRAINT "mst_test_step_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 
 -- ----------------------------
 -- Foreign Keys structure for table mst_test_steps
 -- ----------------------------
+ALTER TABLE "public"."mst_test_steps" ADD CONSTRAINT "fk_mst_test_steps_scenario" FOREIGN KEY ("scenario_id") REFERENCES "public"."mst_test_scenario" ("scenario_id") ON DELETE CASCADE ON UPDATE NO ACTION;
 ALTER TABLE "public"."mst_test_steps" ADD CONSTRAINT "mst_test_steps_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 ALTER TABLE "public"."mst_test_steps" ADD CONSTRAINT "mst_test_steps_scenario_id_fkey" FOREIGN KEY ("scenario_id") REFERENCES "public"."mst_test_scenario" ("scenario_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 

@@ -168,6 +168,8 @@ func main() {
 		dashboardController.ListUAT,
 	)
 
+	testLibraryController := controllers.NewTestLibraryController(config.DB)
+
 	// =====================================================
 	// USER MANAGEMENT - MASTER USER (TAB USER)
 	// =====================================================
@@ -260,12 +262,44 @@ func main() {
 	uatMasters.Get("/employees", uatMasterController.Employees)
 
 	// =====================================================
-	// UAT CRUD
+	// MASTER TEST SCENARIO - FEATURE
 	// =====================================================
 
-	// Semua endpoint memerlukan login.
-	// Tambahkan can(...) untuk operasi mutasi setelah
-	// menu_code UAT dan permission-nya diverifikasi.
+	api.Get("/features/options", authMiddleware, testLibraryController.FeatureOptions)
+	api.Get("/features", authMiddleware, can("SCENARIO", "view"), testLibraryController.ListFeatures)
+	api.Post("/features", authMiddleware, can("SCENARIO", "create"), testLibraryController.CreateFeature)
+	api.Put("/features/:id", authMiddleware, can("SCENARIO", "update"), testLibraryController.UpdateFeature)
+	api.Patch("/features/:id/status", authMiddleware, can("SCENARIO", "update"), testLibraryController.UpdateFeatureStatus)
+	api.Delete("/features/:id", authMiddleware, can("SCENARIO", "delete"), testLibraryController.DeleteFeature)
+
+	// =====================================================
+	// MASTER TEST SCENARIO - SCENARIO
+	// =====================================================
+
+	api.Get("/scenarios/options", authMiddleware, testLibraryController.ScenarioOptions)
+	api.Get("/scenarios", authMiddleware, can("SCENARIO", "view"), testLibraryController.ListScenarios)
+	api.Get("/scenarios/:id", authMiddleware, can("SCENARIO", "view"), testLibraryController.GetScenario)
+	api.Post("/scenarios", authMiddleware, can("SCENARIO", "create"), testLibraryController.CreateScenario)
+	api.Put("/scenarios/:id", authMiddleware, can("SCENARIO", "update"), testLibraryController.UpdateScenario)
+	api.Patch("/scenarios/:id/status", authMiddleware, can("SCENARIO", "update"), testLibraryController.UpdateScenarioStatus)
+	api.Delete("/scenarios/:id", authMiddleware, can("SCENARIO", "delete"), testLibraryController.DeleteScenario)
+
+	// =====================================================
+	// MASTER TEST SCENARIO - STEPS
+	// =====================================================
+
+	api.Get("/scenarios/:id/steps", authMiddleware, can("SCENARIO", "view"), testLibraryController.ListSteps)
+	api.Post("/scenarios/:id/steps", authMiddleware, can("SCENARIO", "create"), testLibraryController.CreateStep)
+	api.Put("/scenarios/:id/steps/order", authMiddleware, can("SCENARIO", "update"), testLibraryController.ReorderSteps)
+	api.Put("/steps/:id", authMiddleware, can("SCENARIO", "update"), testLibraryController.UpdateStep)
+	api.Delete("/steps/:id", authMiddleware, can("SCENARIO", "delete"), testLibraryController.DeleteStep)
+
+	// steps untuk auto-isi form UAT (cukup login)
+	api.Get("/scenarios/:id/steps/options", authMiddleware, testLibraryController.ListSteps)
+
+	// =====================================================
+	// UAT CRUD
+	// =====================================================
 
 	api.Get(
 		"/uat/:id",

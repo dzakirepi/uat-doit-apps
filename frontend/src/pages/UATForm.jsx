@@ -46,14 +46,13 @@ function getItems(json) {
   return candidates.find(Array.isArray) || [];
 }
 
-// Field ID & nama dicek per jenis data, supaya tidak salah ambil.
-// (Sebelumnya getOptionId mengecek project_id lebih dulu dari module_id,
-//  sehingga semua module dari mst_module terbaca ber-ID sama = project_id.)
 const ID_FIELDS = {
   customer: ['customer_id', 'id_customer', 'id'],
   project: ['project_id', 'id_project', 'id'],
   employee: ['employee_id', 'id_employee', 'id'],
   module: ['module_id', 'id_module', 'id'],
+  feature: ['feature_id', 'id'],
+  scenario: ['scenario_id', 'id'],
 };
 
 const NAME_FIELDS = {
@@ -61,6 +60,8 @@ const NAME_FIELDS = {
   project: ['project_name', 'name', 'title'],
   employee: ['employee_name', 'full_name', 'name', 'nama', 'username'],
   module: ['module_name', 'name_module', 'name'],
+  feature: ['feature_name', 'name'],
+  scenario: ['scenario_name', 'name'],
 };
 
 function pick(item, fields) {
@@ -74,6 +75,29 @@ function pick(item, fields) {
 const getId = (type, item) => pick(item, ID_FIELDS[type]);
 const getName = (type, item) => pick(item, NAME_FIELDS[type]) ?? '';
 
+// Steps master -> teks bernomor untuk kolom Test Steps / Expected Result
+function stepsToText(steps) {
+  const active = steps
+    .filter((s) => s.is_active !== false)
+    .sort((a, b) => (a.step_no ?? 0) - (b.step_no ?? 0));
+
+  const testSteps =
+    active.length === 1
+      ? active[0].steps_text
+      : active.map((s, i) => `${i + 1}. ${s.steps_text}`).join('\n');
+
+  const withExpected = active
+    .map((s, i) => ({ no: i + 1, text: (s.expected_result || '').trim() }))
+    .filter((x) => x.text);
+
+  const expected =
+    active.length === 1
+      ? withExpected[0]?.text || ''
+      : withExpected.map((x) => `${x.no}. ${x.text}`).join('\n');
+
+  return { testSteps: testSteps || '', expected };
+}
+
 let uidCounter = 0;
 function createEmptyDetail() {
   uidCounter += 1;
@@ -81,9 +105,12 @@ function createEmptyDetail() {
     uid: `row-${Date.now()}-${uidCounter}`,
     module_id: '',
     module_name_manual: '',
-    feature_name_manual: '',
-    scenario_name: '',
+    feature_id: '',
+    feature_name_manual: '', // nama fitur (dari master atau ketik manual)
+    scenario_id: '',
+    scenario_name: '', // nama scenario (dari master atau ketik manual)
     test_steps: '',
+    expected_result: '',
     remark: '',
   };
 }
@@ -113,11 +140,14 @@ export default function UATForm() {
   const [projects, setProjects] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [modules, setModules] = useState([]);
+  const [features, setFeatures] = useState([]);
+  const [scenarios, setScenarios] = useState([]);
   const [loadingMaster, setLoadingMaster] = useState(true);
   const [masterError, setMasterError] = useState('');
 
   const [details, setDetails] = useState(() => [createEmptyDetail()]);
   const [saving, setSaving] = useState(false);
+  const [loadingStepsRow, setLoadingStepsRow] = useState(null); // uid baris yang sedang memuat steps
 
   const testingBy = user?.employee_name || user?.name || user?.username || 'User';
 
@@ -135,11 +165,13 @@ export default function UATForm() {
     setLoadingMaster(true);
     setMasterError('');
 
-    const [c, p, e, m] = await Promise.allSettled([
+    const [c, p, e, m, f, s] = await Promise.allSettled([
       fetchOptions('/customers/options'),
       fetchOptions('/projects/options'),
       fetchOptions('/employees'),
       fetchOptions('/modules'),
+      fetchOptions('/features/options'),
+      fetchOptions('/scenarios/options'),
     ]);
 
     const failed = [];
@@ -147,6 +179,8 @@ export default function UATForm() {
     p.status === 'fulfilled' ? setProjects(p.value) : failed.push('Project');
     e.status === 'fulfilled' ? setEmployees(e.value) : failed.push('Employee');
     m.status === 'fulfilled' ? setModules(m.value) : failed.push('Module');
+    f.status === 'fulfilled' ? setFeatures(f.value) : failed.push('Feature');
+    s.status === 'fulfilled' ? setScenarios(s.value) : failed.push('Scenario');
 
     if (failed.length) {
       setMasterError(
@@ -209,6 +243,11 @@ export default function UATForm() {
     setDetails((prev) => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)));
   }
 
+  // dipakai untuk update setelah proses async (index bisa berubah kalau baris dihapus)
+  function updateDetailByUid(uid, patch) {
+    setDetails((prev) => prev.map((item) => (item.uid === uid ? { ...item, ...patch } : item)));
+  }
+
   function addDetail() {
     setDetails((prev) => [...prev, createEmptyDetail()]);
   }
@@ -227,6 +266,63 @@ export default function UATForm() {
       return getName('module', mod);
     }
     return item.module_name_manual || '';
+  }
+
+  // ---------- FITUR: pilih dari master / manual ----------
+  function handleFeatureSelect(index, value) {
+    if (value === 'MANUAL') {
+      // nama tetap dipertahankan supaya bisa diedit sebagai teks manual
+      updateDetail(index, { feature_id: '' });
+      return;
+    }
+    const feat = features.find((f) => String(getId('feature', f)) === String(value));
+    updateDetail(index, { feature_id: value, feature_name_manual: getName('feature', feat) });
+  }
+
+  // ---------- SCENARIO: pilih dari master / manual (+ auto isi steps) ----------
+  async function handleScenarioSelect(index, value) {
+    const row = details[index];
+
+    if (value === 'MANUAL') {
+      updateDetail(index, { scenario_id: '' });
+      return;
+    }
+
+    const scen = scenarios.find((s) => String(getId('scenario', s)) === String(value));
+    updateDetail(index, { scenario_id: value, scenario_name: getName('scenario', scen) });
+
+    try {
+      setLoadingStepsRow(row.uid);
+      const steps = await fetchOptions(`/scenarios/${value}/steps/options`);
+      const { testSteps, expected } = stepsToText(steps);
+
+      if (!testSteps) {
+        Swal.fire('Info', 'Scenario ini belum punya step di master. Isi Test Steps secara manual.', 'info');
+        return;
+      }
+
+      const hasContent = row.test_steps.trim() || row.expected_result.trim();
+      const isSame = row.test_steps.trim() === testSteps.trim() && row.expected_result.trim() === expected.trim();
+
+      if (hasContent && !isSame) {
+        const confirm = await Swal.fire({
+          icon: 'question',
+          title: 'Ganti Test Steps?',
+          text: 'Test Steps / Expected Result di baris ini sudah terisi. Ganti dengan isi dari master scenario?',
+          showCancelButton: true,
+          confirmButtonText: 'Ya, ganti',
+          cancelButtonText: 'Tetap pakai yang lama',
+          confirmButtonColor: '#e11d48',
+        });
+        if (!confirm.isConfirmed) return;
+      }
+
+      updateDetailByUid(row.uid, { test_steps: testSteps, expected_result: expected });
+    } catch (error) {
+      Swal.fire('Gagal memuat steps', error.message, 'error');
+    } finally {
+      setLoadingStepsRow(null);
+    }
   }
 
   // =========================================
@@ -279,11 +375,14 @@ export default function UATForm() {
         module_id: item.module_id ? Number(item.module_id) : null,
         module_name_manual: item.module_id ? null : item.module_name_manual.trim(),
         module_name_snapshot: getModuleNameForRow(item).trim(),
-        feature_id: null,
+        // feature_name_manual selalu berisi nama fitur (snapshot), feature_id terisi jika dari master
+        feature_id: item.feature_id ? Number(item.feature_id) : null,
         feature_name_manual: item.feature_name_manual.trim(),
-        scenario_id: null,
+        // scenario_name_snapshot selalu berisi nama scenario, scenario_id terisi jika dari master
+        scenario_id: item.scenario_id ? Number(item.scenario_id) : null,
         scenario_name_snapshot: item.scenario_name.trim(),
         test_steps_snapshot: item.test_steps.trim(),
+        expected_result: item.expected_result.trim() || null,
         remark: item.remark.trim() || null,
         status: 'OPEN',
       })),
@@ -344,6 +443,8 @@ export default function UATForm() {
   const cell = 'border border-slate-800 align-top';
   const cellInput =
     'block w-full resize-y bg-transparent px-2 py-1.5 text-sm text-slate-800 outline-none placeholder:text-slate-300 focus:bg-rose-50';
+  const cellSelect = `${cellInput} disabled:cursor-not-allowed disabled:text-slate-400`;
+  const manualInput = `${cellInput} border-t border-dashed border-slate-300`;
   const th = 'border border-slate-800 px-2 py-1.5 text-center text-[15px] font-bold text-slate-900';
 
   const infoRows = [
@@ -457,7 +558,7 @@ export default function UATForm() {
 
       {/* ===== LEMBAR UAT (mirip template Excel) ===== */}
       <div className="overflow-x-auto rounded-lg bg-white shadow-sm">
-        <div className="min-w-[1250px]">
+        <div className="min-w-[1450px]">
           {/* HEADER DOKUMEN */}
           <div className="grid grid-cols-[1fr_240px] border border-slate-800">
             <div>
@@ -488,16 +589,17 @@ export default function UATForm() {
           {/* TABEL TEST CASE */}
           <table className="w-full table-fixed border-collapse">
             <colgroup>
-              <col className="w-[56px]" />
-              <col className="w-[190px]" />
-              <col className="w-[140px]" />
-              <col className="w-[190px]" />
-              <col className="w-[230px]" />
-              <col className="w-[90px]" />
-              <col className="w-[120px]" />
-              <col className="w-[110px]" />
+              <col className="w-[50px]" />
               <col className="w-[170px]" />
-              <col className="w-[44px]" />
+              <col className="w-[160px]" />
+              <col className="w-[200px]" />
+              <col className="w-[250px]" />
+              <col className="w-[200px]" />
+              <col className="w-[84px]" />
+              <col className="w-[110px]" />
+              <col className="w-[104px]" />
+              <col className="w-[150px]" />
+              <col className="w-[40px]" />
             </colgroup>
             <thead>
               <tr>
@@ -506,6 +608,7 @@ export default function UATForm() {
                 <th className={th}>Fitur</th>
                 <th className={th}>Test Scenario</th>
                 <th className={th}>Test Steps</th>
+                <th className={th}>Expected Result</th>
                 <th className={th}>Status</th>
                 <th className={th}>Testing By</th>
                 <th className={th}>Date</th>
@@ -514,107 +617,163 @@ export default function UATForm() {
               </tr>
             </thead>
             <tbody>
-              {details.map((item, index) => (
-                <tr key={item.uid}>
-                  <td className={`${cell} px-2 py-1.5 text-center text-sm`}>{index + 1}</td>
+              {details.map((item, index) => {
+                const stepsLoading = loadingStepsRow === item.uid;
+                return (
+                  <tr key={item.uid}>
+                    <td className={`${cell} px-2 py-1.5 text-center text-sm`}>{index + 1}</td>
 
-                  {/* MODULE dari mst_module */}
-                  <td className={cell}>
-                    <select
-                      value={item.module_id || 'MANUAL'}
-                      onChange={(e) => {
-                        const v = e.target.value;
-                        updateDetail(
-                          index,
-                          v === 'MANUAL' ? { module_id: '' } : { module_id: v, module_name_manual: '' }
-                        );
-                      }}
-                      disabled={!form.project_id}
-                      className={`${cellInput} disabled:cursor-not-allowed disabled:text-slate-400`}
-                      title={!form.project_id ? 'Pilih Project dulu' : undefined}
-                    >
-                      <option value="MANUAL">{form.project_id ? '+ Input manual' : 'Pilih Project dulu'}</option>
-                      {filteredModules.map((mod) => (
-                        <option key={getId('module', mod)} value={getId('module', mod)}>
-                          {getName('module', mod)}
-                        </option>
-                      ))}
-                    </select>
-                    {!item.module_id && form.project_id && (
-                      <input
-                        type="text"
-                        value={item.module_name_manual}
-                        onChange={(e) => updateDetail(index, { module_name_manual: e.target.value })}
-                        placeholder="Nama module..."
-                        className={`${cellInput} border-t border-dashed border-slate-300`}
+                    {/* MODULE dari mst_module (per project) */}
+                    <td className={cell}>
+                      <select
+                        value={item.module_id || 'MANUAL'}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          updateDetail(
+                            index,
+                            v === 'MANUAL' ? { module_id: '' } : { module_id: v, module_name_manual: '' }
+                          );
+                        }}
+                        disabled={!form.project_id}
+                        className={cellSelect}
+                        title={!form.project_id ? 'Pilih Project dulu' : undefined}
+                        aria-label={`Module baris ${index + 1}`}
+                      >
+                        <option value="MANUAL">{form.project_id ? '+ Input manual' : 'Pilih Project dulu'}</option>
+                        {filteredModules.map((mod) => (
+                          <option key={getId('module', mod)} value={getId('module', mod)}>
+                            {getName('module', mod)}
+                          </option>
+                        ))}
+                      </select>
+                      {!item.module_id && form.project_id && (
+                        <input
+                          type="text"
+                          value={item.module_name_manual}
+                          onChange={(e) => updateDetail(index, { module_name_manual: e.target.value })}
+                          placeholder="Nama module..."
+                          className={manualInput}
+                        />
+                      )}
+                    </td>
+
+                    {/* FITUR dari mst_feature (umum) */}
+                    <td className={cell}>
+                      <select
+                        value={item.feature_id || 'MANUAL'}
+                        onChange={(e) => handleFeatureSelect(index, e.target.value)}
+                        className={cellSelect}
+                        aria-label={`Fitur baris ${index + 1}`}
+                      >
+                        <option value="MANUAL">+ Input manual</option>
+                        {features.map((feat) => (
+                          <option key={getId('feature', feat)} value={getId('feature', feat)}>
+                            {getName('feature', feat)}
+                          </option>
+                        ))}
+                      </select>
+                      {!item.feature_id && (
+                        <textarea
+                          rows={2}
+                          value={item.feature_name_manual}
+                          onChange={(e) => updateDetail(index, { feature_name_manual: e.target.value })}
+                          placeholder="Nama fitur..."
+                          className={manualInput}
+                        />
+                      )}
+                    </td>
+
+                    {/* TEST SCENARIO dari mst_test_scenario (umum) -> auto isi steps */}
+                    <td className={cell}>
+                      <select
+                        value={item.scenario_id || 'MANUAL'}
+                        onChange={(e) => handleScenarioSelect(index, e.target.value)}
+                        disabled={stepsLoading}
+                        className={cellSelect}
+                        aria-label={`Test scenario baris ${index + 1}`}
+                      >
+                        <option value="MANUAL">+ Input manual</option>
+                        {scenarios.map((scen) => (
+                          <option key={getId('scenario', scen)} value={getId('scenario', scen)}>
+                            {getName('scenario', scen)}
+                          </option>
+                        ))}
+                      </select>
+                      {!item.scenario_id && (
+                        <textarea
+                          rows={2}
+                          value={item.scenario_name}
+                          onChange={(e) => updateDetail(index, { scenario_name: e.target.value })}
+                          placeholder="Test scenario..."
+                          className={manualInput}
+                        />
+                      )}
+                    </td>
+
+                    {/* TEST STEPS (terisi otomatis dari master, tetap bisa diedit) */}
+                    <td className={cell}>
+                      {stepsLoading && (
+                        <div className="flex items-center gap-1.5 px-2 pt-1.5 text-xs text-slate-400">
+                          <LoaderCircle size={13} className="animate-spin" />
+                          Memuat steps...
+                        </div>
+                      )}
+                      <textarea
+                        rows={3}
+                        value={item.test_steps}
+                        onChange={(e) => updateDetail(index, { test_steps: e.target.value })}
+                        placeholder={'1. Buka halaman login\n2. Isi username & password\n3. Klik Login'}
+                        className={cellInput}
                       />
-                    )}
-                  </td>
+                    </td>
 
-                  <td className={cell}>
-                    <textarea
-                      rows={2}
-                      value={item.feature_name_manual}
-                      onChange={(e) => updateDetail(index, { feature_name_manual: e.target.value })}
-                      placeholder="Fitur..."
-                      className={cellInput}
-                    />
-                  </td>
+                    {/* EXPECTED RESULT */}
+                    <td className={cell}>
+                      <textarea
+                        rows={3}
+                        value={item.expected_result}
+                        onChange={(e) => updateDetail(index, { expected_result: e.target.value })}
+                        placeholder="Hasil yang diharapkan..."
+                        className={cellInput}
+                      />
+                    </td>
 
-                  <td className={cell}>
-                    <textarea
-                      rows={2}
-                      value={item.scenario_name}
-                      onChange={(e) => updateDetail(index, { scenario_name: e.target.value })}
-                      placeholder="Test scenario..."
-                      className={cellInput}
-                    />
-                  </td>
+                    <td className={`${cell} px-2 py-1.5 text-center`}>
+                      <span className="inline-block rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+                        OPEN
+                      </span>
+                    </td>
 
-                  <td className={cell}>
-                    <textarea
-                      rows={3}
-                      value={item.test_steps}
-                      onChange={(e) => updateDetail(index, { test_steps: e.target.value })}
-                      placeholder={'1. Buka halaman login\n2. Isi username & password\n3. Klik Login'}
-                      className={cellInput}
-                    />
-                  </td>
+                    <td className={`${cell} px-2 py-1.5 text-sm text-slate-700`}>{testingBy}</td>
 
-                  <td className={`${cell} px-2 py-1.5 text-center`}>
-                    <span className="inline-block rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
-                      OPEN
-                    </span>
-                  </td>
+                    <td className={`${cell} px-2 py-1.5 text-sm text-slate-700`}>
+                      {formatDateID(form.document_date)}
+                    </td>
 
-                  <td className={`${cell} px-2 py-1.5 text-sm text-slate-700`}>{testingBy}</td>
+                    <td className={cell}>
+                      <textarea
+                        rows={2}
+                        value={item.remark}
+                        onChange={(e) => updateDetail(index, { remark: e.target.value })}
+                        placeholder="Remark..."
+                        className={cellInput}
+                      />
+                    </td>
 
-                  <td className={`${cell} px-2 py-1.5 text-sm text-slate-700`}>
-                    {formatDateID(form.document_date)}
-                  </td>
-
-                  <td className={cell}>
-                    <textarea
-                      rows={2}
-                      value={item.remark}
-                      onChange={(e) => updateDetail(index, { remark: e.target.value })}
-                      placeholder="Remark..."
-                      className={cellInput}
-                    />
-                  </td>
-
-                  <td className={`${cell} text-center`}>
-                    <button
-                      type="button"
-                      onClick={() => removeDetail(index)}
-                      className="mt-1 rounded p-1.5 text-red-500 hover:bg-red-50"
-                      title="Hapus baris"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
+                    <td className={`${cell} text-center`}>
+                      <button
+                        type="button"
+                        onClick={() => removeDetail(index)}
+                        className="mt-1 rounded p-1.5 text-red-500 hover:bg-red-50"
+                        title="Hapus baris"
+                        aria-label={`Hapus baris ${index + 1}`}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
 

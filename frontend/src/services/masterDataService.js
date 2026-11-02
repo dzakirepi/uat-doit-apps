@@ -76,3 +76,36 @@ export const employeeService = {
     request("PATCH", `/employees/${id}/status`, { body: { is_active: isActive } }),
   remove: (id) => request("DELETE", `/employees/${id}`),
 };
+
+// ===== Master Test Scenario: Feature =====
+export const featureService = {
+  list: (params) => request("GET", "/features", { params }),
+  options: () => request("GET", "/features/options"),
+  create: (payload) => request("POST", "/features", { body: payload }),
+  update: (id, payload) => request("PUT", `/features/${id}`, { body: payload }),
+  setStatus: (id, isActive) =>
+    request("PATCH", `/features/${id}/status`, { body: { is_active: isActive } }),
+  remove: (id) => request("DELETE", `/features/${id}`),
+};
+
+// ===== Master Test Scenario: Scenario =====
+export const scenarioService = {
+  list: (params) => request("GET", "/scenarios", { params }),
+  options: () => request("GET", "/scenarios/options"),
+  create: (payload) => request("POST", "/scenarios", { body: payload }),
+  update: (id, payload) => request("PUT", `/scenarios/${id}`, { body: payload }),
+  setStatus: (id, isActive) =>
+    request("PATCH", `/scenarios/${id}/status`, { body: { is_active: isActive } }),
+  remove: (id) => request("DELETE", `/scenarios/${id}`),
+};
+
+// ===== Master Test Scenario: Steps =====
+export const stepService = {
+  list: (scenarioId) => request("GET", `/scenarios/${scenarioId}/steps`),
+  create: (scenarioId, payload) =>
+    request("POST", `/scenarios/${scenarioId}/steps`, { body: payload }),
+  reorder: (scenarioId, stepIds) =>
+    request("PUT", `/scenarios/${scenarioId}/steps/order`, { body: { step_ids: stepIds } }),
+  update: (id, payload) => request("PUT", `/steps/${id}`, { body: payload }),
+  remove: (id) => request("DELETE", `/steps/${id}`),
+};
