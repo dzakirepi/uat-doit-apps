@@ -438,14 +438,23 @@ export default function UATForm() {
   // STYLES
   // =========================================
 
-  const headerSelect =
-    'w-full max-w-md bg-transparent px-1 py-0.5 text-[15px] text-slate-800 outline-none focus:bg-rose-50 disabled:cursor-not-allowed disabled:text-slate-400';
-  const cell = 'border border-slate-800 align-top';
-  const cellInput =
-    'block w-full resize-y bg-transparent px-2 py-1.5 text-sm text-slate-800 outline-none placeholder:text-slate-300 focus:bg-rose-50';
-  const cellSelect = `${cellInput} disabled:cursor-not-allowed disabled:text-slate-400`;
-  const manualInput = `${cellInput} border-t border-dashed border-slate-300`;
-  const th = 'border border-slate-800 px-2 py-1.5 text-center text-[15px] font-bold text-slate-900';
+  
+const headerSelect =
+  'w-full min-w-0 max-w-none bg-transparent px-2 py-1.5 text-sm text-slate-800 outline-none focus:bg-rose-50 disabled:cursor-not-allowed disabled:text-slate-400';
+
+const cell = 'border border-slate-300 align-top';
+
+const cellInput =
+  'block box-border w-full min-w-0 min-h-[88px] resize-y bg-transparent px-2 py-2 text-sm leading-5 text-slate-800 outline-none placeholder:text-slate-400 focus:bg-rose-50';
+
+const cellSelect =
+  'block box-border w-full min-w-0 bg-transparent px-2 py-2 text-sm text-slate-700 outline-none focus:bg-rose-50 disabled:cursor-not-allowed disabled:text-slate-400';
+
+const manualInput =
+  'block box-border w-full min-w-0 min-h-[56px] resize-y border-t border-dashed border-slate-300 bg-transparent px-2 py-2 text-sm leading-5 text-slate-800 outline-none placeholder:text-slate-400 focus:bg-rose-50';
+
+const th =
+  'border border-slate-300 bg-slate-100 px-2 py-3 text-center text-xs font-bold text-slate-800';
 
   const infoRows = [
     {
@@ -557,10 +566,10 @@ export default function UATForm() {
       )}
 
       {/* ===== LEMBAR UAT (mirip template Excel) ===== */}
-      <div className="overflow-x-auto rounded-lg bg-white shadow-sm">
-        <div className="min-w-[1450px]">
+      <div className="w-full max-w-full overflow-x-auto rounded-lg bg-white shadow-sm">
+       <div className="min-w-[1660px]">
           {/* HEADER DOKUMEN */}
-          <div className="grid grid-cols-[1fr_240px] border border-slate-800">
+          <div className="grid grid-cols-[minmax(0,1fr)_240px] border border-slate-300">
             <div>
               <div className="border-b border-slate-800 px-2 py-1.5">
                 <h1 className="text-xl font-bold text-slate-900">Documentation User Acceptance Test (UAT)</h1>
@@ -569,7 +578,7 @@ export default function UATForm() {
               {infoRows.map((row) => (
                 <div
                   key={row.label}
-                  className="grid grid-cols-[150px_14px_1fr] items-center border-b border-slate-200 px-2 py-1 last:border-b-0"
+                 className="grid grid-cols-[160px_14px_minmax(0,1fr)] items-center border-b border-slate-200 px-3 py-2 last:border-b-0"
                 >
                   <span className="text-[15px] text-slate-800">{row.label}</span>
                   <span className="text-[15px] text-slate-800">:</span>
@@ -587,19 +596,19 @@ export default function UATForm() {
           <div className="h-5 border-x border-slate-800" />
 
           {/* TABEL TEST CASE */}
-          <table className="w-full table-fixed border-collapse">
-            <colgroup>
-              <col className="w-[50px]" />
-              <col className="w-[170px]" />
-              <col className="w-[160px]" />
-              <col className="w-[200px]" />
-              <col className="w-[250px]" />
-              <col className="w-[200px]" />
-              <col className="w-[84px]" />
-              <col className="w-[110px]" />
-              <col className="w-[104px]" />
-              <col className="w-[150px]" />
-              <col className="w-[40px]" />
+          <table className="w-[1660px] table-fixed border-collapse">
+           <colgroup>
+              <col style={{ width: '50px' }} />
+              <col style={{ width: '180px' }} />
+              <col style={{ width: '180px' }} />
+              <col style={{ width: '210px' }} />
+              <col style={{ width: '260px' }} />
+              <col style={{ width: '230px' }} />
+              <col style={{ width: '80px' }} />
+              <col style={{ width: '130px' }} />
+              <col style={{ width: '125px' }} />
+              <col style={{ width: '170px' }} />
+              <col style={{ width: '45px' }} />
             </colgroup>
             <thead>
               <tr>
@@ -744,7 +753,9 @@ export default function UATForm() {
                       </span>
                     </td>
 
-                    <td className={`${cell} px-2 py-1.5 text-sm text-slate-700`}>{testingBy}</td>
+                    <td className={`${cell} px-2 py-3 text-sm text-slate-700 leading-5`}>
+                    {formatDateID(form.document_date)}
+                    </td>
 
                     <td className={`${cell} px-2 py-1.5 text-sm text-slate-700`}>
                       {formatDateID(form.document_date)}
