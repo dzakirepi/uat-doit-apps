@@ -96,6 +96,7 @@ func main() {
 	uatController := controllers.NewUATController(config.DB)
 	uatTestingController := controllers.NewUATTestingController(config.DB)
 	uatApprovalController := controllers.NewUATApprovalController(config.DB)
+	manualBookController := controllers.NewManualBookController(config.DB)
 	// ========================================
 	// INITIALIZE MIDDLEWARE
 	// ========================================
@@ -246,6 +247,63 @@ func main() {
 	api.Put("/employees/:id", authMiddleware, can("EMPLOYEE", "update"), employeeController.Update)
 	api.Patch("/employees/:id/status", authMiddleware, can("EMPLOYEE", "update"), employeeController.UpdateStatus)
 	api.Delete("/employees/:id", authMiddleware, can("EMPLOYEE", "delete"), employeeController.Delete)
+
+	// =====================================================
+	// MANUAL BOOK
+	// =====================================================
+
+	manualBooks := api.Group(
+		"/manual-books",
+		authMiddleware,
+	)
+
+	manualBooks.Get(
+		"/",
+		can("MANUAL_BOOK", "view"),
+		manualBookController.List,
+	)
+
+	manualBooks.Get(
+		"/:id",
+		can("MANUAL_BOOK", "view"),
+		manualBookController.Get,
+	)
+
+	manualBooks.Post(
+		"/",
+		can("MANUAL_BOOK", "create"),
+		manualBookController.Create,
+	)
+
+	manualBooks.Put(
+		"/:id",
+		can("MANUAL_BOOK", "update"),
+		manualBookController.Update,
+	)
+
+	manualBooks.Delete(
+		"/:id",
+		can("MANUAL_BOOK", "delete"),
+		manualBookController.Delete,
+	)
+
+	manualBooks.Get(
+		"/:id/revisions",
+		can("MANUAL_BOOK", "view"),
+		manualBookController.Revisions,
+	)
+
+	manualBooks.Post(
+		"/:id/publish",
+		can("MANUAL_BOOK", "update"),
+		manualBookController.Publish,
+	)
+
+	manualBooks.Get(
+		"/:id/export",
+		can("MANUAL_BOOK", "view"),
+		manualBookController.ExportDOCX,
+	)
 
 	// =====================================================
 	// UAT MASTER OPTIONS

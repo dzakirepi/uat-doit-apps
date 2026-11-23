@@ -16,6 +16,7 @@ import MasterProject from './pages/MasterProject';
 import MasterModule from './pages/MasterModule';
 import MasterEmployee from './pages/MasterEmployee';
 import MasterScenario from './pages/MasterScenario';
+import ManualBook from './pages/ManualBook/ManualBook';
 
 // menu_path (dari tabel mst_menu) -> halaman React.
 // Menu yang belum ada di sini otomatis tampil sebagai <Placeholder />.
@@ -27,6 +28,7 @@ const PAGES = {
   '/master/employee': MasterEmployee,
   '/user-management/users': MasterUser,
   '/user-management/privilege': UserPrivilege,
+  '/manual-books': ManualBook,
 };
 // Helper pemetaan untuk mengekstrak path rute
 const pathOf = (menu) => menu.path ?? menu.menu_path ?? null;
