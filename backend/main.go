@@ -259,31 +259,31 @@ func main() {
 
 	manualBooks.Get(
 		"/",
-		can("MANUAL_BOOK", "view"),
+		can("MANUAL_BOOKS", "view"),
 		manualBookController.List,
 	)
 
 	manualBooks.Get(
 		"/:id",
-		can("MANUAL_BOOK", "view"),
+		can("MANUAL_BOOKS", "view"),
 		manualBookController.Get,
 	)
 
 	manualBooks.Post(
 		"/",
-		can("MANUAL_BOOK", "create"),
+		can("MANUAL_BOOKS", "create"),
 		manualBookController.Create,
 	)
 
 	manualBooks.Put(
 		"/:id",
-		can("MANUAL_BOOK", "update"),
+		can("MANUAL_BOOKS", "update"),
 		manualBookController.Update,
 	)
 
 	manualBooks.Delete(
 		"/:id",
-		can("MANUAL_BOOK", "delete"),
+		can("MANUAL_BOOKS", "delete"),
 		manualBookController.Delete,
 	)
 
@@ -295,13 +295,13 @@ func main() {
 
 	manualBooks.Post(
 		"/:id/publish",
-		can("MANUAL_BOOK", "update"),
+		can("MANUAL_BOOKS", "update"),
 		manualBookController.Publish,
 	)
 
 	manualBooks.Get(
 		"/:id/export",
-		can("MANUAL_BOOK", "view"),
+		can("MANUAL_BOOKS", "view"),
 		manualBookController.ExportDOCX,
 	)
 

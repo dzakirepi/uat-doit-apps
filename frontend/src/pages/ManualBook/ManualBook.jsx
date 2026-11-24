@@ -616,8 +616,9 @@ export default function ManualBook() {
               <div className="manual-cover-center">
                 <div className="manual-cover-line" />
                 <span>USER GUIDE DOCUMENTATION</span>
-                <h2>MANUAL BOOK</h2>
-                <h3>{form.title || 'Nama Manual Book'}</h3>
+                {/* <h2>MANUAL BOOK</h2>
+                <h3>{form.title || 'Nama Manual Book'}</h3> */}
+                <h2>{form.title.trim() || 'MANUAL BOOK'}</h2>
 
                 <div className="manual-cover-system">
                   <span>CUSTOMER</span>

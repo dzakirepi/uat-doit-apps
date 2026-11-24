@@ -2,7 +2,9 @@
 .manual-page {
   width: 100%;
   min-width: 0;
+  height: calc(100vh - 77px);   /* 77px = tinggi header "Manual Book System" */
   padding: 24px;
+  overflow-y: auto;             /* scroll di dalam area konten saja */
   color: #172033;
 }
 
@@ -621,21 +623,14 @@
 }
 
 .manual-cover-center h2 {
+  max-width: 460px;
   margin: 18px 0 10px;
-  font-size: 42px;
+  font-size: 38px;
   font-weight: 850;
-  letter-spacing: 1px;
-  line-height: 1.1;
-}
-
-.manual-cover-center h3 {
-  max-width: 440px;
-  margin: 0;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 19px;
-  font-weight: 450;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
+  letter-spacing: 0.5px;
+  line-height: 1.15;
+  text-transform: uppercase;   /* judul otomatis kapital, seperti "MANUAL BOOK" */
+  overflow-wrap: anywhere;     /* judul panjang turun ke baris baru */
 }
 
 .manual-cover-system {
@@ -695,6 +690,10 @@
 /* Word-like editor */
 
 .manual-editor-shell {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 160px);
+  min-height: 520px;
   overflow: hidden;
   border: 1px solid #e0e5ed;
   border-radius: 12px;
@@ -702,9 +701,7 @@
 }
 
 .manual-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
+  flex-shrink: 0;           
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -772,11 +769,14 @@
 }
 
 .manual-editor-paper {
+  flex: 1;
+  min-height: 0;            
   display: flex;
+  align-items: flex-start;
   justify-content: center;
-  min-height: 750px;
   padding: 35px 15px;
-  overflow-x: auto;
+  overflow: auto;           
+  overscroll-behavior: contain;
 }
 
 .manual-editor-content {
@@ -888,6 +888,7 @@
 }
 
 .manual-editor-footer {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   padding: 10px 15px;
@@ -904,6 +905,8 @@
   border-radius: 10px;
   background: #fff;
   line-height: 1.7;
+  max-height: calc(100vh - 120px);
+  overflow: auto;
 }
 
 .manual-readonly-content table {
