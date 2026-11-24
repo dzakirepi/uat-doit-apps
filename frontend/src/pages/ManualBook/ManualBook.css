@@ -2,9 +2,8 @@
 .manual-page {
   width: 100%;
   min-width: 0;
-  height: calc(100vh - 77px);   /* 77px = tinggi header "Manual Book System" */
   padding: 24px;
-  overflow-y: auto;             /* scroll di dalam area konten saja */
+  overflow-y: auto;   /* scroll di dalam area konten saja */
   color: #172033;
 }
 

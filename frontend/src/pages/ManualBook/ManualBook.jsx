@@ -1,5 +1,6 @@
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
 import Swal from 'sweetalert2';
 import {
   Plus, Search, FileText, Download, Save,
@@ -70,6 +71,8 @@ const getErrorText = (error) => {
 };
 
 export default function ManualBook() {
+  const pageRef = useRef(null);
+
   const [books, setBooks] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [projects, setProjects] = useState([]);
@@ -97,6 +100,26 @@ export default function ManualBook() {
 
   const isEditing = Boolean(currentBook?.manual_book_id);
   const isPublished = currentBook?.status === 'published';
+
+  // Hitung tinggi .manual-page agar pas sampai bawah layar
+  useEffect(() => {
+    const fit = () => {
+      const el = pageRef.current;
+      if (!el) return;
+
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const parent = el.parentElement;
+      const padBottom = parent
+        ? parseFloat(getComputedStyle(parent).paddingBottom) || 0
+        : 0;
+
+      el.style.height = `${window.innerHeight - top - padBottom}px`;
+    };
+
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [view]);
 
   const loadBooks = useCallback(async () => {
     setLoading(true);
@@ -402,7 +425,7 @@ export default function ManualBook() {
 
   if (view === 'editor') {
     return (
-      <div className="manual-page">
+      <div className="manual-page" ref={pageRef}>
         <div className="manual-topbar">
           <button
             className="manual-back"
@@ -724,7 +747,7 @@ export default function ManualBook() {
   }
 
   return (
-    <div className="manual-page">
+    <div className="manual-page" ref={pageRef}>
       <div className="manual-list-heading">
         <div>
           <span className="manual-eyebrow">DOCUMENT MANAGEMENT</span>
