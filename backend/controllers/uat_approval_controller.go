@@ -3,7 +3,6 @@ package controllers
 import (
 	"context"
 	"errors"
-	"strconv"
 	"strings"
 	"time"
 
@@ -11,6 +10,30 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+// Alur status UAT:
+//
+//	DRAFT -> IN_PROGRESS -> WAITING_APPROVAL -> APPROVED            (final)
+//	                                          -> REJECTED            (final)
+//	                                          -> REVISION_REQUESTED  -> (testing ulang) -> WAITING_APPROVAL
+//
+// Setiap submit dan keputusan dicatat di tabel uat_approval sebagai riwayat.
+
+const (
+	uatStatusInProgress        = "IN_PROGRESS"
+	uatStatusWaitingApproval   = "WAITING_APPROVAL"
+	uatStatusApproved          = "APPROVED"
+	uatStatusRejected          = "REJECTED"
+	uatStatusRevisionRequested = "REVISION_REQUESTED"
+
+	uatActionSubmitted = "SUBMITTED"
+)
+
+// Status UAT yang masih boleh di-testing dan di-submit ke approval.
+func uatTestableStatus(status string) bool {
+	return status == uatStatusInProgress ||
+		status == uatStatusRevisionRequested
+}
 
 type UATApprovalController struct {
 	DB *pgxpool.Pool
@@ -20,15 +43,51 @@ func NewUATApprovalController(db *pgxpool.Pool) *UATApprovalController {
 	return &UATApprovalController{DB: db}
 }
 
+type UATSubmitInput struct {
+	Notes string `json:"notes"`
+}
+
 type UATDecisionInput struct {
 	Decision string `json:"decision"`
 	Notes    string `json:"notes"`
+	// Opsional, hanya untuk REVISION_REQUESTED:
+	// test case yang harus di-testing ulang akan dikembalikan ke OPEN.
+	ReopenDetailIDs []int64 `json:"reopen_detail_ids"`
 }
 
+func countOpenUATDetails(
+	ctx context.Context,
+	tx pgx.Tx,
+	uatID int64,
+) (total int, open int, err error) {
+	err = tx.QueryRow(ctx, `
+		SELECT
+			COUNT(*)::INTEGER,
+			COUNT(*) FILTER (WHERE status <> 'CLOSED')::INTEGER
+		FROM uat_detail
+		WHERE uat_id = $1
+	`, uatID).Scan(&total, &open)
+	return
+}
+
+// POST /uat/:id/submit-approval
 func (h *UATApprovalController) SubmitApproval(c *fiber.Ctx) error {
+	userID, err := currentUATUserID(c)
+	if err != nil {
+		return err
+	}
+
 	uatID, err := parseUATID(c)
 	if err != nil {
 		return err
+	}
+
+	// Body boleh kosong.
+	var input UATSubmitInput
+	if len(c.Body()) > 0 {
+		if err := c.BodyParser(&input); err != nil {
+			return fiber.NewError(400, "JSON tidak valid")
+		}
 	}
 
 	ctx, cancel := context.WithTimeout(c.UserContext(), 15*time.Second)
@@ -56,23 +115,14 @@ func (h *UATApprovalController) SubmitApproval(c *fiber.Ctx) error {
 		return fiber.NewError(500, "Gagal membaca UAT")
 	}
 
-	if status != "IN_PROGRESS" {
-		return fiber.NewError(409, "Status UAT harus IN_PROGRESS")
+	if !uatTestableStatus(status) {
+		return fiber.NewError(
+			409,
+			"Hanya UAT IN_PROGRESS atau REVISION_REQUESTED yang bisa di-submit",
+		)
 	}
 
-	var total int
-	var openCount int
-
-	err = tx.QueryRow(ctx, `
-		SELECT
-			COUNT(*)::INTEGER,
-			COUNT(*) FILTER (
-				WHERE status <> 'CLOSED'
-			)::INTEGER
-		FROM uat_detail
-		WHERE uat_id = $1
-	`, uatID).Scan(&total, &openCount)
-
+	total, openCount, err := countOpenUATDetails(ctx, tx, uatID)
 	if err != nil {
 		return fiber.NewError(500, "Gagal memeriksa test case")
 	}
@@ -86,13 +136,27 @@ func (h *UATApprovalController) SubmitApproval(c *fiber.Ctx) error {
 
 	_, err = tx.Exec(ctx, `
 		UPDATE uat_header
-		SET status = 'WAITING_APPROVAL',
+		SET status = $1,
+			submitted_by = $2,
+			submitted_at = NOW(),
+			updated_by = $2,
 			updated_at = NOW()
-		WHERE uat_id = $1
-	`, uatID)
+		WHERE uat_id = $3
+	`, uatStatusWaitingApproval, userID, uatID)
 
 	if err != nil {
 		return fiber.NewError(500, "Gagal submit approval")
+	}
+
+	_, err = tx.Exec(ctx, `
+		INSERT INTO uat_approval (
+			uat_id, decision, approval_by, approval_notes, decided_at
+		)
+		VALUES ($1, $2, $3, NULLIF(TRIM($4), ''), NOW())
+	`, uatID, uatActionSubmitted, userID, input.Notes)
+
+	if err != nil {
+		return fiber.NewError(500, "Gagal mencatat riwayat submit")
 	}
 
 	if err := tx.Commit(ctx); err != nil {
@@ -102,9 +166,14 @@ func (h *UATApprovalController) SubmitApproval(c *fiber.Ctx) error {
 	return c.JSON(fiber.Map{
 		"success": true,
 		"message": "UAT berhasil dikirim untuk approval",
+		"data": fiber.Map{
+			"uat_id": uatID,
+			"status": uatStatusWaitingApproval,
+		},
 	})
 }
 
+// POST /uat/:id/decision
 func (h *UATApprovalController) Decide(c *fiber.Ctx) error {
 	userID, err := currentUATUserID(c)
 	if err != nil {
@@ -122,26 +191,30 @@ func (h *UATApprovalController) Decide(c *fiber.Ctx) error {
 		return fiber.NewError(400, "JSON tidak valid")
 	}
 
-	input.Decision = strings.ToUpper(
-		strings.TrimSpace(input.Decision),
-	)
+	input.Decision = strings.ToUpper(strings.TrimSpace(input.Decision))
+	input.Notes = strings.TrimSpace(input.Notes)
 
-	statusMap := map[string]string{
-		"APPROVED":           "APPROVED",
-		"REJECTED":           "REJECTED",
-		"REVISION_REQUESTED": "REVISION_REQUESTED",
+	switch input.Decision {
+	case uatStatusApproved, uatStatusRejected, uatStatusRevisionRequested:
+	default:
+		return fiber.NewError(
+			400,
+			"Decision harus APPROVED, REJECTED, atau REVISION_REQUESTED",
+		)
 	}
 
-	newStatus, valid := statusMap[input.Decision]
-	if !valid {
-		return fiber.NewError(400, "Decision tidak valid")
-	}
-
-	if input.Decision != "APPROVED" &&
-		strings.TrimSpace(input.Notes) == "" {
+	if input.Decision != uatStatusApproved && input.Notes == "" {
 		return fiber.NewError(
 			400,
 			"Alasan wajib diisi untuk Reject atau Request Revision",
+		)
+	}
+
+	if input.Decision != uatStatusRevisionRequested &&
+		len(input.ReopenDetailIDs) > 0 {
+		return fiber.NewError(
+			400,
+			"reopen_detail_ids hanya untuk REVISION_REQUESTED",
 		)
 	}
 
@@ -155,13 +228,14 @@ func (h *UATApprovalController) Decide(c *fiber.Ctx) error {
 	defer tx.Rollback(ctx)
 
 	var currentStatus string
+	var submittedBy *int64
 
 	err = tx.QueryRow(ctx, `
-		SELECT status
+		SELECT status, submitted_by
 		FROM uat_header
 		WHERE uat_id = $1
 		FOR UPDATE
-	`, uatID).Scan(&currentStatus)
+	`, uatID).Scan(&currentStatus, &submittedBy)
 
 	if errors.Is(err, pgx.ErrNoRows) {
 		return fiber.NewError(404, "UAT tidak ditemukan")
@@ -170,27 +244,20 @@ func (h *UATApprovalController) Decide(c *fiber.Ctx) error {
 		return fiber.NewError(500, "Gagal membaca UAT")
 	}
 
-	if currentStatus != "WAITING_APPROVAL" {
+	if currentStatus != uatStatusWaitingApproval {
+		return fiber.NewError(409, "UAT belum berada pada tahap approval")
+	}
+
+	// Pengaju tidak boleh meng-approve dokumennya sendiri.
+	if submittedBy != nil && *submittedBy == userID {
 		return fiber.NewError(
-			409,
-			"UAT belum berada pada tahap approval",
+			403,
+			"Anda tidak bisa memberi keputusan pada UAT yang Anda submit sendiri",
 		)
 	}
 
-	if input.Decision == "APPROVED" {
-		var total int
-		var openCount int
-
-		err = tx.QueryRow(ctx, `
-			SELECT
-				COUNT(*)::INTEGER,
-				COUNT(*) FILTER (
-					WHERE status <> 'CLOSED'
-				)::INTEGER
-			FROM uat_detail
-			WHERE uat_id = $1
-		`, uatID).Scan(&total, &openCount)
-
+	if input.Decision == uatStatusApproved {
+		total, openCount, err := countOpenUATDetails(ctx, tx, uatID)
 		if err != nil {
 			return fiber.NewError(500, "Gagal validasi test case")
 		}
@@ -203,21 +270,33 @@ func (h *UATApprovalController) Decide(c *fiber.Ctx) error {
 		}
 	}
 
+	if len(input.ReopenDetailIDs) > 0 {
+		tag, err := tx.Exec(ctx, `
+			UPDATE uat_detail
+			SET status = 'OPEN',
+				updated_at = NOW()
+			WHERE uat_id = $1
+			  AND detail_id = ANY($2)
+		`, uatID, input.ReopenDetailIDs)
+
+		if err != nil {
+			return fiber.NewError(500, "Gagal membuka ulang test case")
+		}
+
+		if int(tag.RowsAffected()) != len(uniqueInt64(input.ReopenDetailIDs)) {
+			return fiber.NewError(
+				400,
+				"Sebagian test case tidak ditemukan pada UAT ini",
+			)
+		}
+	}
+
 	_, err = tx.Exec(ctx, `
 		INSERT INTO uat_approval (
-			uat_id,
-			decision,
-			approval_by,
-			approval_notes,
-			decided_at
+			uat_id, decision, approval_by, approval_notes, decided_at
 		)
-		VALUES ($1,$2,$3,$4,NOW())
-	`,
-		uatID,
-		input.Decision,
-		userID,
-		input.Notes,
-	)
+		VALUES ($1, $2, $3, NULLIF($4, ''), NOW())
+	`, uatID, input.Decision, userID, input.Notes)
 
 	if err != nil {
 		return fiber.NewError(500, "Gagal menyimpan approval")
@@ -229,7 +308,7 @@ func (h *UATApprovalController) Decide(c *fiber.Ctx) error {
 			updated_by = $2,
 			updated_at = NOW()
 		WHERE uat_id = $3
-	`, newStatus, userID, uatID)
+	`, input.Decision, userID, uatID)
 
 	if err != nil {
 		return fiber.NewError(500, "Gagal update status UAT")
@@ -244,16 +323,127 @@ func (h *UATApprovalController) Decide(c *fiber.Ctx) error {
 		"message": "Keputusan approval berhasil disimpan",
 		"data": fiber.Map{
 			"uat_id": uatID,
-			"status": newStatus,
+			"status": input.Decision,
 		},
 	})
 }
 
-// Digunakan untuk mengambil riwayat approval dokumen.
+// GET /uat-approvals/pending?search=&page=1&limit=20
+// Daftar UAT yang menunggu keputusan approver.
+func (h *UATApprovalController) Pending(c *fiber.Ctx) error {
+	userID, err := currentUATUserID(c)
+	if err != nil {
+		return err
+	}
+
+	page := c.QueryInt("page", 1)
+	if page < 1 {
+		page = 1
+	}
+	limit := c.QueryInt("limit", 20)
+	if limit < 1 || limit > 100 {
+		limit = 20
+	}
+	search := strings.TrimSpace(c.Query("search"))
+
+	ctx, cancel := context.WithTimeout(c.UserContext(), 10*time.Second)
+	defer cancel()
+
+	rows, err := h.DB.Query(ctx, `
+		SELECT
+			h.uat_id,
+			h.uat_no,
+			h.uat_type,
+			c.customer_name,
+			p.project_name,
+			e.employee_name,
+			TO_CHAR(h.document_date, 'YYYY-MM-DD'),
+			COALESCE(su.username, ''),
+			COALESCE(TO_CHAR(h.submitted_at, 'YYYY-MM-DD HH24:MI:SS'), ''),
+			(SELECT COUNT(*) FROM uat_detail d WHERE d.uat_id = h.uat_id)::INTEGER,
+			(h.submitted_by IS DISTINCT FROM $1) AS can_decide,
+			COUNT(*) OVER ()::INTEGER
+		FROM uat_header h
+		JOIN mst_customer c ON c.customer_id = h.customer_id
+		JOIN mst_project p ON p.project_id = h.project_id
+		JOIN mst_employee e ON e.employee_id = h.pic_employee_id
+		LEFT JOIN mst_user su ON su.user_id = h.submitted_by
+		WHERE h.status = 'WAITING_APPROVAL'
+		  AND (
+			$2 = ''
+			OR h.uat_no ILIKE '%' || $2 || '%'
+			OR c.customer_name ILIKE '%' || $2 || '%'
+			OR p.project_name ILIKE '%' || $2 || '%'
+		  )
+		ORDER BY h.submitted_at ASC NULLS LAST, h.uat_id ASC
+		LIMIT $3 OFFSET $4
+	`, userID, search, limit, (page-1)*limit)
+
+	if err != nil {
+		return fiber.NewError(500, "Gagal mengambil daftar approval")
+	}
+	defer rows.Close()
+
+	type PendingItem struct {
+		UATID         int64  `json:"uat_id"`
+		UATNo         string `json:"uat_no"`
+		UATType       string `json:"uat_type"`
+		CustomerName  string `json:"customer_name"`
+		ProjectName   string `json:"project_name"`
+		PICName       string `json:"pic_name"`
+		DocumentDate  string `json:"document_date"`
+		SubmittedBy   string `json:"submitted_by"`
+		SubmittedAt   string `json:"submitted_at"`
+		TotalTestCase int    `json:"total_test_case"`
+		CanDecide     bool   `json:"can_decide"`
+	}
+
+	items := make([]PendingItem, 0)
+	total := 0
+
+	for rows.Next() {
+		var item PendingItem
+
+		if err := rows.Scan(
+			&item.UATID,
+			&item.UATNo,
+			&item.UATType,
+			&item.CustomerName,
+			&item.ProjectName,
+			&item.PICName,
+			&item.DocumentDate,
+			&item.SubmittedBy,
+			&item.SubmittedAt,
+			&item.TotalTestCase,
+			&item.CanDecide,
+			&total,
+		); err != nil {
+			return fiber.NewError(500, "Gagal membaca daftar approval")
+		}
+
+		items = append(items, item)
+	}
+
+	if err := rows.Err(); err != nil {
+		return fiber.NewError(500, "Gagal membaca daftar approval")
+	}
+
+	return c.JSON(fiber.Map{
+		"success": true,
+		"data":    items,
+		"meta": fiber.Map{
+			"page":  page,
+			"limit": limit,
+			"total": total,
+		},
+	})
+}
+
+// GET /uat/:id/approval-history
 func (h *UATApprovalController) History(c *fiber.Ctx) error {
-	id, err := strconv.ParseInt(c.Params("id"), 10, 64)
-	if err != nil || id <= 0 {
-		return fiber.NewError(400, "UAT ID tidak valid")
+	uatID, err := parseUATID(c)
+	if err != nil {
+		return err
 	}
 
 	ctx, cancel := context.WithTimeout(c.UserContext(), 10*time.Second)
@@ -264,13 +454,13 @@ func (h *UATApprovalController) History(c *fiber.Ctx) error {
 			a.approval_id,
 			a.decision,
 			COALESCE(a.approval_notes, ''),
-			u.username,
+			COALESCE(u.username, ''),
 			TO_CHAR(a.decided_at, 'YYYY-MM-DD HH24:MI:SS')
 		FROM uat_approval a
-		JOIN mst_user u ON u.user_id = a.approval_by
+		LEFT JOIN mst_user u ON u.user_id = a.approval_by
 		WHERE a.uat_id = $1
 		ORDER BY a.decided_at DESC, a.approval_id DESC
-	`, id)
+	`, uatID)
 
 	if err != nil {
 		return fiber.NewError(500, "Gagal mengambil history")
@@ -311,4 +501,17 @@ func (h *UATApprovalController) History(c *fiber.Ctx) error {
 		"success": true,
 		"data":    items,
 	})
+}
+
+func uniqueInt64(ids []int64) []int64 {
+	seen := make(map[int64]struct{}, len(ids))
+	out := make([]int64, 0, len(ids))
+	for _, id := range ids {
+		if _, ok := seen[id]; ok {
+			continue
+		}
+		seen[id] = struct{}{}
+		out = append(out, id)
+	}
+	return out
 }

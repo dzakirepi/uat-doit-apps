@@ -17,6 +17,7 @@ import MasterModule from './pages/MasterModule';
 import MasterEmployee from './pages/MasterEmployee';
 import MasterScenario from './pages/MasterScenario';
 import ManualBook from './pages/ManualBook/ManualBook';
+import UATApproval from './pages/UATApproval';
 
 // menu_path (dari tabel mst_menu) -> halaman React.
 // Menu yang belum ada di sini otomatis tampil sebagai <Placeholder />.
@@ -133,6 +134,7 @@ function AppRoutes() {
 
       {/* 3. Global Fallback */}
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/uat/approval" element={<UATApproval />} />
     </Routes>
   );
 }

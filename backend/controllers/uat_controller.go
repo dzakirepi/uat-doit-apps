@@ -218,107 +218,477 @@ func nextUATNumber(
 	return fmt.Sprintf("%s-%d-%06d", prefix, year, number), nil
 }
 
-// Memastikan ID master sesuai parent-nya.
-// Untuk input manual, cari data yang sudah ada lebih dulu.
-// Jika tidak ada, tambahkan ke master.
-func resolveUATMaster(
-	ctx context.Context,
-	tx pgx.Tx,
-	table string,
-	idColumn string,
-	nameColumn string,
-	parentColumn string,
-	parentID int64,
-	selectedID *int64,
-	manual string,
-	userID int64,
-) (int64, string, error) {
-	var id int64
-	var name string
+// func resolveUATMaster(ctx context.Context, tx pgx.Tx, table string, idColumn string, nameColumn string, parentColumn string, parentID int64, selectedID *int64, manual string, userID int64) (int64, string, error) {
+// 	var id int64
+// 	var name string
+
+// 	if selectedID != nil {
+// 		if *selectedID <= 0 {
+// 			return 0, "", errors.New("Master ID tidak valid")
+// 		}
+
+// 		query := fmt.Sprintf(`
+// 			SELECT %s, %s
+// 			FROM %s
+// 			WHERE %s = $1
+// 			  AND %s = $2
+// 			  AND is_active = TRUE
+// 		`, idColumn, nameColumn, table, idColumn, parentColumn)
+
+// 		err := tx.QueryRow(
+// 			ctx, query, *selectedID, parentID,
+// 		).Scan(&id, &name)
+
+// 		if err == nil {
+// 			return id, name, nil
+// 		}
+// 		if !errors.Is(err, pgx.ErrNoRows) {
+// 			return 0, "", err
+// 		}
+
+// 		// Master yang dipilih bukan milik parent ini (mis. dropdown fitur/scenario
+// 		// bersifat umum). Jika nama dikirim, lanjut cari/buat berdasarkan nama
+// 		// di bawah parent yang benar.
+// 		if strings.TrimSpace(manual) == "" {
+// 			return 0, "", errors.New("Pilihan master tidak sesuai hierarki")
+// 		}
+// 	}
+
+// 	manual = strings.TrimSpace(manual)
+// 	if manual == "" {
+// 		return 0, "", errors.New("Nama master wajib diisi")
+// 	}
+
+// 	lookup := fmt.Sprintf(`
+// 		SELECT %s, %s
+// 		FROM %s
+// 		WHERE %s = $1
+// 		  AND LOWER(TRIM(%s)) = LOWER($2)
+// 		ORDER BY %s
+// 		LIMIT 1
+// 	`, idColumn, nameColumn, table,
+// 		parentColumn, nameColumn, idColumn)
+
+// 	err := tx.QueryRow(ctx, lookup, parentID, manual).
+// 		Scan(&id, &name)
+
+// 	if err == nil {
+// 		return id, name, nil
+// 	}
+// 	if !errors.Is(err, pgx.ErrNoRows) {
+// 		return 0, "", err
+// 	}
+
+// 	// Nama tabel dan kolom berasal dari pemanggilan internal,
+// 	// bukan dari request user.
+// 	insert := fmt.Sprintf(`
+// 		INSERT INTO %s (
+// 			%s, %s, is_active, created_by
+// 		)
+// 		VALUES ($1, $2, TRUE, $3)
+// 		RETURNING %s, %s
+// 	`, table, parentColumn, nameColumn, idColumn, nameColumn)
+
+// 	err = tx.QueryRow(ctx, insert, parentID, manual, userID).
+// 		Scan(&id, &name)
+
+// 	return id, name, err
+// }
+
+// func resolveUATStep(ctx context.Context, tx pgx.Tx, scenarioID int64, selectedID *int64, manual string, userID int64) (int64, string, error) {
+// 	manual = strings.TrimSpace(manual)
+
+// 	// Step dipilih langsung / teks persis sama dengan step di master.
+// 	if selectedID != nil {
+// 		return resolveUATMaster(
+// 			ctx, tx,
+// 			"mst_test_steps", "step_id", "steps_text", "scenario_id",
+// 			scenarioID, selectedID, manual, userID,
+// 		)
+// 	}
+
+// 	if manual == "" {
+// 		return 0, "", errors.New("Test Steps wajib diisi")
+// 	}
+
+// 	var id int64
+// 	var text string
+
+// 	err := tx.QueryRow(ctx, `
+// 		SELECT step_id, steps_text
+// 		FROM mst_test_steps
+// 		WHERE scenario_id = $1
+// 		  AND LOWER(TRIM(steps_text)) = LOWER($2)
+// 		ORDER BY step_id
+// 		LIMIT 1
+// 	`, scenarioID, manual).Scan(&id, &text)
+
+// 	if err == nil {
+// 		return id, text, nil
+// 	}
+// 	if !errors.Is(err, pgx.ErrNoRows) {
+// 		return 0, "", err
+// 	}
+
+// 	// Scenario sudah punya step di master (mis. hasil auto-isi beberapa step
+// 	// yang digabung jadi satu teks). Jangan tambah step gabungan ke master;
+// 	// cukup referensikan step pertama. Teks aslinya disimpan di snapshot.
+// 	err = tx.QueryRow(ctx, `
+// 		SELECT step_id, steps_text
+// 		FROM mst_test_steps
+// 		WHERE scenario_id = $1
+// 		  AND is_active = TRUE
+// 		ORDER BY step_id
+// 		LIMIT 1
+// 	`, scenarioID).Scan(&id, &text)
+
+// 	if err == nil {
+// 		return id, manual, nil
+// 	}
+// 	if !errors.Is(err, pgx.ErrNoRows) {
+// 		return 0, "", err
+// 	}
+
+// 	// Scenario baru tanpa step: tambahkan step ke master.
+// 	err = tx.QueryRow(ctx, `
+// 		INSERT INTO mst_test_steps (
+// 			scenario_id, steps_text, is_active, created_by
+// 		)
+// 		VALUES ($1, $2, TRUE, $3)
+// 		RETURNING step_id, steps_text
+// 	`, scenarioID, manual, userID).Scan(&id, &text)
+
+// 	return id, text, err
+// }
+
+// func saveUATDetails(ctx context.Context, tx pgx.Tx, uatID int64, projectID int64, details []UATItemInput, userID int64) error {
+// 	for i, d := range details {
+// 		moduleID, moduleName, err := resolveUATMaster(
+// 			ctx, tx,
+// 			"mst_module",
+// 			"module_id",
+// 			"module_name",
+// 			"project_id",
+// 			projectID,
+// 			d.ModuleID,
+// 			d.ModuleManual,
+// 			userID,
+// 		)
+// 		if err != nil {
+// 			return fmt.Errorf("baris %d module: %w", i+1, err)
+// 		}
+
+// 		featureID, featureName, err := resolveUATMaster(
+// 			ctx, tx,
+// 			"mst_feature",
+// 			"feature_id",
+// 			"feature_name",
+// 			"module_id",
+// 			moduleID,
+// 			d.FeatureID,
+// 			d.FeatureManual,
+// 			userID,
+// 		)
+// 		if err != nil {
+// 			return fmt.Errorf("baris %d feature: %w", i+1, err)
+// 		}
+
+// 		scenarioID, scenarioName, err := resolveUATMaster(
+// 			ctx, tx,
+// 			"mst_test_scenario",
+// 			"scenario_id",
+// 			"scenario_name",
+// 			"feature_id",
+// 			featureID,
+// 			d.ScenarioID,
+// 			d.ScenarioManual,
+// 			userID,
+// 		)
+// 		if err != nil {
+// 			return fmt.Errorf("baris %d scenario: %w", i+1, err)
+// 		}
+
+// 		stepID, stepsText, err := resolveUATStep(
+// 			ctx, tx,
+// 			scenarioID,
+// 			d.StepID,
+// 			d.StepsManual,
+// 			userID,
+// 		)
+// 		if err != nil {
+// 			return fmt.Errorf("baris %d steps: %w", i+1, err)
+// 		}
+
+// 		// Snapshot selalu memakai teks yang diisi user di form.
+// 		if txt := strings.TrimSpace(d.StepsManual); txt != "" {
+// 			stepsText = txt
+// 		}
+
+// 		// module_name_manual sengaja NULL ketika module_id tersedia.
+// 		// Ini mempertahankan constraint chk_detail_module_choice.
+// 		_, err = tx.Exec(ctx, `
+// 			INSERT INTO uat_detail (
+// 				uat_id,
+// 				line_no,
+// 				module_id,
+// 				module_name_manual,
+// 				feature_id,
+// 				feature_name_manual,
+// 				scenario_id,
+// 				scenario_name_snapshot,
+// 				step_id,
+// 				test_steps_snapshot,
+// 				expected_result,
+// 				status,
+// 				remark
+// 			)
+// 			VALUES (
+// 				$1, $2, $3, NULL,
+// 				$4, NULL, $5, $6,
+// 				$7, $8, $9, 'OPEN', $10
+// 			)
+// 		`,
+// 			uatID,
+// 			i+1,
+// 			moduleID,
+// 			featureID,
+// 			scenarioID,
+// 			scenarioName,
+// 			stepID,
+// 			stepsText,
+// 			d.ExpectedResult,
+// 			d.Remark,
+// 		)
+
+// 		_ = moduleName
+// 		_ = featureName
+
+// 		if err != nil {
+// 			return err
+// 		}
+// 	}
+
+// 	return nil
+// }
+
+func resolveUATModule(ctx context.Context, tx pgx.Tx, projectID int64, selectedID *int64, manual string,) (moduleID *int64, manualName *string, err error) {
+	manual = strings.TrimSpace(manual)
 
 	if selectedID != nil {
-		if *selectedID <= 0 {
-			return 0, "", errors.New("Master ID tidak valid")
-		}
+		var id int64
 
-		query := fmt.Sprintf(`
-			SELECT %s, %s
-			FROM %s
-			WHERE %s = $1
-			  AND %s = $2
+		err = tx.QueryRow(ctx, `
+			SELECT module_id
+			FROM mst_module
+			WHERE module_id = $1
+			  AND project_id = $2
 			  AND is_active = TRUE
-		`, idColumn, nameColumn, table, idColumn, parentColumn)
+		`, *selectedID, projectID).Scan(&id)
 
-		err := tx.QueryRow(
-			ctx, query, *selectedID, parentID,
-		).Scan(&id, &name)
-
-		if errors.Is(err, pgx.ErrNoRows) {
-			return 0, "", errors.New("Pilihan master tidak sesuai hierarki")
+		if err == nil {
+			return &id, nil, nil
 		}
-		return id, name, err
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return nil, nil, err
+		}
+		if manual == "" {
+			return nil, nil, errors.New("Module tidak sesuai dengan Project")
+		}
 	}
 
-	manual = strings.TrimSpace(manual)
 	if manual == "" {
-		return 0, "", errors.New("Nama master wajib diisi")
+		return nil, nil, errors.New("Module wajib diisi")
 	}
 
-	lookup := fmt.Sprintf(`
-		SELECT %s, %s
-		FROM %s
-		WHERE %s = $1
-		  AND LOWER(TRIM(%s)) = LOWER($2)
-		ORDER BY %s
-		LIMIT 1
-	`, idColumn, nameColumn, table,
-		parentColumn, nameColumn, idColumn)
+	var id int64
 
-	err := tx.QueryRow(ctx, lookup, parentID, manual).
-		Scan(&id, &name)
+	err = tx.QueryRow(ctx, `
+		SELECT module_id
+		FROM mst_module
+		WHERE project_id = $1
+		  AND LOWER(TRIM(module_name)) = LOWER($2)
+		  AND is_active = TRUE
+		ORDER BY module_id
+		LIMIT 1
+	`, projectID, manual).Scan(&id)
 
 	if err == nil {
-		return id, name, nil
+		return &id, nil, nil
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
-		return 0, "", err
+		return nil, nil, err
 	}
 
-	// Nama tabel dan kolom berasal dari pemanggilan internal,
-	// bukan dari request user.
-	insert := fmt.Sprintf(`
-		INSERT INTO %s (
-			%s, %s, is_active, created_by
-		)
-		VALUES ($1, $2, TRUE, $3)
-		RETURNING %s, %s
-	`, table, parentColumn, nameColumn, idColumn, nameColumn)
-
-	err = tx.QueryRow(ctx, insert, parentID, manual, userID).
-		Scan(&id, &name)
-
-	return id, name, err
+	return nil, &manual, nil
 }
 
-func resolveUATStep(
-	ctx context.Context,
-	tx pgx.Tx,
-	scenarioID int64,
-	selectedID *int64,
-	manual string,
-	userID int64,
-) (int64, string, error) {
-	return resolveUATMaster(
-		ctx, tx,
-		"mst_test_steps",
-		"step_id",
-		"steps_text",
-		"scenario_id",
-		scenarioID,
-		selectedID,
-		manual,
-		userID,
-	)
+func resolveUATFeature(ctx context.Context, tx pgx.Tx, selectedID *int64, manual string, userID int64,) (int64, error) {
+	manual = strings.TrimSpace(manual)
+	var id int64
+
+	if selectedID != nil {
+		err := tx.QueryRow(ctx, `
+			SELECT feature_id
+			FROM mst_feature
+			WHERE feature_id = $1
+			  AND is_active = TRUE
+		`, *selectedID).Scan(&id)
+
+		if err == nil {
+			return id, nil
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return 0, err
+		}
+		if manual == "" {
+			return 0, errors.New("Fitur tidak ditemukan atau tidak aktif")
+		}
+	}
+
+	if manual == "" {
+		return 0, errors.New("Fitur wajib diisi")
+	}
+
+	err := tx.QueryRow(ctx, `
+		SELECT feature_id
+		FROM mst_feature
+		WHERE LOWER(TRIM(feature_name)) = LOWER($1)
+		ORDER BY is_active DESC, feature_id
+		LIMIT 1
+	`, manual).Scan(&id)
+
+	if err == nil {
+		return id, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return 0, err
+	}
+
+	err = tx.QueryRow(ctx, `
+		INSERT INTO mst_feature (feature_name, is_active, created_by)
+		VALUES ($1, TRUE, $2)
+		RETURNING feature_id
+	`, manual, userID).Scan(&id)
+
+	return id, err
+}
+
+func resolveUATScenario(ctx context.Context, tx pgx.Tx, selectedID *int64, manual string, userID int64,) (id int64, name string, isNew bool, err error) {
+	manual = strings.TrimSpace(manual)
+
+	if selectedID != nil {
+		err = tx.QueryRow(ctx, `
+			SELECT scenario_id, scenario_name
+			FROM mst_test_scenario
+			WHERE scenario_id = $1
+			  AND is_active = TRUE
+		`, *selectedID).Scan(&id, &name)
+
+		if err == nil {
+			return id, name, false, nil
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return 0, "", false, err
+		}
+		if manual == "" {
+			return 0, "", false, errors.New("Scenario tidak ditemukan atau tidak aktif")
+		}
+	}
+
+	if manual == "" {
+		return 0, "", false, errors.New("Test Scenario wajib diisi")
+	}
+
+	err = tx.QueryRow(ctx, `
+		SELECT scenario_id, scenario_name
+		FROM mst_test_scenario
+		WHERE LOWER(TRIM(scenario_name)) = LOWER($1)
+		ORDER BY is_active DESC, scenario_id
+		LIMIT 1
+	`, manual).Scan(&id, &name)
+
+	if err == nil {
+		return id, name, false, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return 0, "", false, err
+	}
+
+	err = tx.QueryRow(ctx, `
+		INSERT INTO mst_test_scenario (scenario_name, is_active, created_by)
+		VALUES ($1, TRUE, $2)
+		RETURNING scenario_id, scenario_name
+	`, manual, userID).Scan(&id, &name)
+
+	return id, name, true, err
+}
+
+func resolveUATStep(ctx context.Context, tx pgx.Tx, scenarioID int64, selectedID *int64, stepsText string, expectedResult string, userID int64,) (int64, error) {
+	stepsText = strings.TrimSpace(stepsText)
+	var id int64
+
+	if selectedID != nil {
+		err := tx.QueryRow(ctx, `
+			SELECT step_id
+			FROM mst_test_steps
+			WHERE step_id = $1
+			  AND scenario_id = $2
+		`, *selectedID, scenarioID).Scan(&id)
+
+		if err == nil {
+			return id, nil
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return 0, err
+		}
+	}
+
+	if stepsText == "" {
+		return 0, errors.New("Test Steps wajib diisi")
+	}
+
+	err := tx.QueryRow(ctx, `
+		SELECT step_id
+		FROM mst_test_steps
+		WHERE scenario_id = $1
+		  AND LOWER(TRIM(steps_text)) = LOWER($2)
+		ORDER BY step_no, step_id
+		LIMIT 1
+	`, scenarioID, stepsText).Scan(&id)
+
+	if err == nil {
+		return id, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return 0, err
+	}
+
+	err = tx.QueryRow(ctx, `
+		SELECT step_id
+		FROM mst_test_steps
+		WHERE scenario_id = $1
+		  AND is_active = TRUE
+		ORDER BY step_no, step_id
+		LIMIT 1
+	`, scenarioID).Scan(&id)
+
+	if err == nil {
+		return id, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return 0, err
+	}
+
+	err = tx.QueryRow(ctx, `
+		INSERT INTO mst_test_steps (
+			scenario_id, step_no, steps_text, expected_result,
+			is_active, created_by
+		)
+		VALUES ($1, 1, $2, NULLIF(TRIM($3), ''), TRUE, $4)
+		RETURNING step_id
+	`, scenarioID, stepsText, expectedResult, userID).Scan(&id)
+
+	return id, err
 }
 
 func saveUATDetails(
@@ -330,64 +700,40 @@ func saveUATDetails(
 	userID int64,
 ) error {
 	for i, d := range details {
-		moduleID, moduleName, err := resolveUATMaster(
-			ctx, tx,
-			"mst_module",
-			"module_id",
-			"module_name",
-			"project_id",
-			projectID,
-			d.ModuleID,
-			d.ModuleManual,
-			userID,
+		line := i + 1
+
+		moduleID, moduleManual, err := resolveUATModule(
+			ctx, tx, projectID, d.ModuleID, d.ModuleManual,
 		)
 		if err != nil {
-			return fmt.Errorf("baris %d module: %w", i+1, err)
+			return fmt.Errorf("baris %d module: %w", line, err)
 		}
 
-		featureID, featureName, err := resolveUATMaster(
-			ctx, tx,
-			"mst_feature",
-			"feature_id",
-			"feature_name",
-			"module_id",
-			moduleID,
-			d.FeatureID,
-			d.FeatureManual,
-			userID,
+		featureID, err := resolveUATFeature(
+			ctx, tx, d.FeatureID, d.FeatureManual, userID,
 		)
 		if err != nil {
-			return fmt.Errorf("baris %d feature: %w", i+1, err)
+			return fmt.Errorf("baris %d feature: %w", line, err)
 		}
 
-		scenarioID, scenarioName, err := resolveUATMaster(
-			ctx, tx,
-			"mst_test_scenario",
-			"scenario_id",
-			"scenario_name",
-			"feature_id",
-			featureID,
-			d.ScenarioID,
-			d.ScenarioManual,
-			userID,
+		scenarioID, scenarioName, _, err := resolveUATScenario(
+			ctx, tx, d.ScenarioID, d.ScenarioManual, userID,
 		)
 		if err != nil {
-			return fmt.Errorf("baris %d scenario: %w", i+1, err)
+			return fmt.Errorf("baris %d scenario: %w", line, err)
 		}
 
-		stepID, stepsText, err := resolveUATStep(
-			ctx, tx,
-			scenarioID,
-			d.StepID,
-			d.StepsManual,
-			userID,
+		stepID, err := resolveUATStep(
+			ctx, tx, scenarioID, d.StepID,
+			d.StepsManual, d.ExpectedResult, userID,
 		)
 		if err != nil {
-			return fmt.Errorf("baris %d steps: %w", i+1, err)
+			return fmt.Errorf("baris %d steps: %w", line, err)
 		}
 
-		// module_name_manual sengaja NULL ketika module_id tersedia.
-		// Ini mempertahankan constraint chk_detail_module_choice.
+		// Snapshot = teks yang diisi user di form.
+		stepsSnapshot := strings.TrimSpace(d.StepsManual)
+
 		_, err = tx.Exec(ctx, `
 			INSERT INTO uat_detail (
 				uat_id,
@@ -405,28 +751,26 @@ func saveUATDetails(
 				remark
 			)
 			VALUES (
-				$1, $2, $3, NULL,
-				$4, NULL, $5, $6,
-				$7, $8, $9, 'OPEN', $10
+				$1, $2, $3, $4,
+				$5, NULL, $6, $7,
+				$8, $9, NULLIF(TRIM($10), ''), 'OPEN', NULLIF(TRIM($11), '')
 			)
 		`,
 			uatID,
-			i+1,
+			line,
 			moduleID,
+			moduleManual,
 			featureID,
 			scenarioID,
 			scenarioName,
 			stepID,
-			stepsText,
+			stepsSnapshot,
 			d.ExpectedResult,
 			d.Remark,
 		)
 
-		_ = moduleName
-		_ = featureName
-
 		if err != nil {
-			return err
+			return fmt.Errorf("baris %d simpan detail: %w", line, err)
 		}
 	}
 
@@ -549,6 +893,9 @@ func (h *UATController) Get(c *fiber.Ctx) error {
 		DocumentDate  string `json:"document_date"`
 		Status        string `json:"status"`
 		Notes         string `json:"notes"`
+		SubmittedBy   *int64 `json:"submitted_by"`
+		SubmittedName string `json:"submitted_by_name"`
+		SubmittedAt   string `json:"submitted_at"`
 	}
 
 	var header Header
@@ -566,11 +913,15 @@ func (h *UATController) Get(c *fiber.Ctx) error {
 			e.employee_name,
 			TO_CHAR(h.document_date, 'YYYY-MM-DD'),
 			h.status,
-			COALESCE(h.notes, '')
+			COALESCE(h.notes, ''),
+			h.submitted_by,
+			COALESCE(su.username, ''),
+			COALESCE(TO_CHAR(h.submitted_at, 'YYYY-MM-DD HH24:MI:SS'), '')
 		FROM uat_header h
 		JOIN mst_customer c ON c.customer_id = h.customer_id
 		JOIN mst_project p ON p.project_id = h.project_id
 		JOIN mst_employee e ON e.employee_id = h.pic_employee_id
+		LEFT JOIN mst_user su ON su.user_id = h.submitted_by
 		WHERE h.uat_id = $1
 	`, uatID).Scan(
 		&header.UATID,
@@ -585,6 +936,9 @@ func (h *UATController) Get(c *fiber.Ctx) error {
 		&header.DocumentDate,
 		&header.Status,
 		&header.Notes,
+		&header.SubmittedBy,
+		&header.SubmittedName,
+		&header.SubmittedAt,
 	)
 
 	if errors.Is(err, pgx.ErrNoRows) {

@@ -96,10 +96,11 @@ func (h *UATTestingController) Execute(c *fiber.Ctx) error {
 		return fiber.NewError(500, "Gagal membaca test case")
 	}
 
-	if documentStatus != "IN_PROGRESS" {
+	// DIUBAH: testing juga boleh saat approver meminta revisi.
+	if !uatTestableStatus(documentStatus) {
 		return fiber.NewError(
 			409,
-			"Testing hanya bisa dilakukan pada UAT IN_PROGRESS",
+			"Testing hanya bisa dilakukan pada UAT IN_PROGRESS atau REVISION_REQUESTED",
 		)
 	}
 

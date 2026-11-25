@@ -357,34 +357,28 @@ export default function UATForm() {
       return;
     }
 
-    const selectedCustomer = customers.find((x) => String(getId('customer', x)) === String(form.customer_id));
-    const selectedProject = projects.find((x) => String(getId('project', x)) === String(form.project_id));
-    const selectedPIC = employees.find((x) => String(getId('employee', x)) === String(form.pic_employee_id));
-
+    // Nama field HARUS sama dengan struct UATInput & UATItemInput di backend.
+    // *_manual selalu diisi nama (dari master atau ketikan) supaya backend bisa
+    // mencari / menambahkan master di bawah parent yang benar.
     const payload = {
-      ...form,
+      uat_type: form.uat_type,
       customer_id: Number(form.customer_id),
       project_id: Number(form.project_id),
       pic_employee_id: Number(form.pic_employee_id),
-      customer_name: getName('customer', selectedCustomer),
-      project_name: getName('project', selectedProject),
-      pic_name: getName('employee', selectedPIC),
-      status: saveAsDraft ? 'DRAFT' : 'IN_PROGRESS',
-      details: details.map((item, index) => ({
-        line_no: index + 1,
+      document_date: form.document_date,
+      notes: form.notes.trim(),
+      submit: !saveAsDraft,
+      details: details.map((item) => ({
         module_id: item.module_id ? Number(item.module_id) : null,
-        module_name_manual: item.module_id ? null : item.module_name_manual.trim(),
-        module_name_snapshot: getModuleNameForRow(item).trim(),
-        // feature_name_manual selalu berisi nama fitur (snapshot), feature_id terisi jika dari master
+        module_manual: getModuleNameForRow(item).trim(),
         feature_id: item.feature_id ? Number(item.feature_id) : null,
-        feature_name_manual: item.feature_name_manual.trim(),
-        // scenario_name_snapshot selalu berisi nama scenario, scenario_id terisi jika dari master
+        feature_manual: item.feature_name_manual.trim(),
         scenario_id: item.scenario_id ? Number(item.scenario_id) : null,
-        scenario_name_snapshot: item.scenario_name.trim(),
-        test_steps_snapshot: item.test_steps.trim(),
-        expected_result: item.expected_result.trim() || null,
-        remark: item.remark.trim() || null,
-        status: 'OPEN',
+        scenario_manual: item.scenario_name.trim(),
+        step_id: null,
+        steps_manual: item.test_steps.trim(),
+        expected_result: item.expected_result.trim(),
+        remark: item.remark.trim(),
       })),
     };
 

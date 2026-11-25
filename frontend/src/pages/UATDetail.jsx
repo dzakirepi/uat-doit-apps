@@ -22,10 +22,15 @@ import {
   History,
   MessageSquare,
   Loader2,
+  Printer,
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 
 import { useAuth } from '../context/AuthContext';
+
+// Sesuaikan path dengan lokasi asset di project kamu
+import logoDoit from '../assets/logo-doit.png';
+import ttdApprover from '../assets/ttd-approver.png';
 
 // ============================================
 // API CONFIG
@@ -64,7 +69,15 @@ const DOCUMENT_STATUS = {
     label: 'Revision Requested',
     className: 'bg-orange-100 text-orange-700',
   },
+  // Dipakai di Approval History (aksi submit)
+  SUBMITTED: {
+    label: 'Submitted',
+    className: 'bg-sky-100 text-sky-700',
+  },
 };
+
+// Status dokumen yang masih boleh testing & submit approval
+const TESTABLE_STATUSES = ['IN_PROGRESS', 'REVISION_REQUESTED'];
 
 const TEST_STATUS = {
   OPEN: {
@@ -130,6 +143,160 @@ function formatDateTime(value) {
   }
 
   return text;
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+// Path asset Vite -> URL absolut (dibutuhkan di jendela print)
+function absoluteUrl(path) {
+  return new URL(path, window.location.origin).href;
+}
+
+// ============================================
+// PRINT / PDF
+// Lembar UAT mirip template Excel + kolom pengesahan.
+// TTD hanya dicetak bila dokumen APPROVED.
+// ============================================
+
+function printUATDocument({ header, details, approvedEntry }) {
+  const isApproved = header.status === 'APPROVED';
+
+  const rows = details
+    .map(
+      (d) => `
+      <tr>
+        <td class="c">${escapeHtml(d.line_no)}</td>
+        <td>${escapeHtml(d.module_name || '-')}</td>
+        <td>${escapeHtml(d.feature_name || '-')}</td>
+        <td>${escapeHtml(d.scenario_name || '-')}</td>
+        <td class="pre">${escapeHtml(d.test_steps || '-')}</td>
+        <td class="pre">${escapeHtml(d.expected_result || '-')}</td>
+        <td class="c">${escapeHtml(d.status)}</td>
+        <td>${escapeHtml(d.testing_name || '-')}</td>
+        <td class="c">${escapeHtml(formatDate(d.testing_date))}</td>
+        <td class="pre">${escapeHtml(d.remark || '-')}</td>
+      </tr>`
+    )
+    .join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<title>${escapeHtml(header.uat_no)}</title>
+<style>
+  @page { size: A4 landscape; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 11px; margin: 0; }
+  .head { display: grid; grid-template-columns: 1fr 200px; border: 1px solid #334155; }
+  .head h1 { font-size: 16px; margin: 0; padding: 6px 8px; border-bottom: 1px solid #334155; }
+  .info { display: grid; grid-template-columns: 120px 10px 1fr; padding: 4px 8px; font-size: 12px; }
+  .logo { border-left: 1px solid #334155; display: flex; align-items: center; justify-content: center; padding: 8px; }
+  .logo img { max-height: 80px; max-width: 100%; }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  th, td { border: 1px solid #64748b; padding: 4px 5px; vertical-align: top; }
+  th { background: #f1f5f9; font-size: 10.5px; }
+  tr { page-break-inside: avoid; }
+  .c { text-align: center; }
+  .pre { white-space: pre-wrap; }
+  .sign { display: flex; justify-content: flex-end; gap: 40px; margin-top: 24px; page-break-inside: avoid; }
+  .sign-box { width: 220px; text-align: center; font-size: 12px; }
+  .sign-space { height: 80px; display: flex; align-items: center; justify-content: center; }
+  .sign-space img { max-height: 76px; max-width: 200px; }
+  .sign-name { border-top: 1px solid #0f172a; padding-top: 4px; font-weight: bold; }
+  .muted { color: #64748b; font-size: 10.5px; }
+  .stamp { margin-top: 8px; font-size: 11px; font-weight: bold; color: ${isApproved ? '#047857' : '#b45309'}; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <h1>Documentation User Acceptance Test (UAT)</h1>
+      <div class="info"><span>UAT No</span><span>:</span><span>${escapeHtml(header.uat_no)}</span></div>
+      <div class="info"><span>Company Name</span><span>:</span><span>${escapeHtml(header.customer_name)}</span></div>
+      <div class="info"><span>Project Name</span><span>:</span><span>${escapeHtml(header.project_name)}</span></div>
+      <div class="info"><span>PIC</span><span>:</span><span>${escapeHtml(header.pic_name)}</span></div>
+      <div class="info"><span>Document Date</span><span>:</span><span>${escapeHtml(formatDate(header.document_date))}</span></div>
+    </div>
+    <div class="logo"><img src="${absoluteUrl(logoDoit)}" alt="Logo" /></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:30px">No</th>
+        <th>Module / Menu</th>
+        <th>Fitur</th>
+        <th>Test Scenario</th>
+        <th>Test Steps</th>
+        <th>Expected Result</th>
+        <th style="width:55px">Status</th>
+        <th>Testing By</th>
+        <th style="width:70px">Date</th>
+        <th>Remark</th>
+      </tr>
+    </thead>
+    <tbody>${rows}</tbody>
+  </table>
+
+  <div class="stamp">Status Dokumen: ${escapeHtml(DOCUMENT_STATUS[header.status]?.label || header.status)}</div>
+
+  <div class="sign">
+    <div class="sign-box">
+      <div>Dibuat oleh,</div>
+      <div class="sign-space"></div>
+      <div class="sign-name">${escapeHtml(header.pic_name || '-')}</div>
+      <div class="muted">PIC</div>
+    </div>
+    <div class="sign-box">
+      <div>Disetujui oleh,</div>
+      <div class="sign-space">
+        ${isApproved ? `<img src="${absoluteUrl(ttdApprover)}" alt="Tanda tangan" />` : ''}
+      </div>
+      <div class="sign-name">${escapeHtml(isApproved ? approvedEntry?.username || '-' : '..............................')}</div>
+      <div class="muted">${isApproved && approvedEntry?.decided_at ? escapeHtml(formatDate(approvedEntry.decided_at)) : 'Approver'}</div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank');
+
+  if (!win) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Pop-up diblokir',
+      text: 'Izinkan pop-up untuk halaman ini agar bisa mencetak dokumen.',
+    });
+    return;
+  }
+
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+
+  // Tunggu semua gambar (logo & TTD) termuat sebelum print
+  const images = Array.from(win.document.images);
+  Promise.all(
+    images.map((img) =>
+      img.complete
+        ? Promise.resolve()
+        : new Promise((resolve) => {
+            img.onload = resolve;
+            img.onerror = resolve;
+          })
+    )
+  ).then(() => {
+    win.focus();
+    win.print();
+  });
 }
 
 function StatusBadge({ status, type = 'document' }) {
@@ -242,6 +409,7 @@ export default function UATDetail() {
   const [approvalModal, setApprovalModal] = useState(false);
   const [approvalDecision, setApprovalDecision] = useState('');
   const [approvalNotes, setApprovalNotes] = useState('');
+  const [reopenIds, setReopenIds] = useState([]);
 
   // ============================================
   // USER ROLE
@@ -349,6 +517,30 @@ export default function UATDetail() {
   // ============================================
 
   const header = data?.header || null;
+
+  const isTestable = TESTABLE_STATUSES.includes(header?.status);
+
+  const currentUserId = user?.user_id ?? user?.id;
+
+  // Pengaju tidak boleh approve dokumennya sendiri (backend juga memvalidasi)
+  const isOwnSubmission =
+    header?.submitted_by != null &&
+    currentUserId != null &&
+    String(header.submitted_by) === String(currentUserId);
+
+  // Catatan revisi terakhir dari approver
+  const lastRevision = approvalHistory.find(
+    (item) => item.decision === 'REVISION_REQUESTED'
+  );
+
+  const lastRejection = approvalHistory.find(
+    (item) => item.decision === 'REJECTED'
+  );
+
+  // Keputusan APPROVED terakhir -> nama approver & tanggal di pengesahan
+  const approvedEntry = approvalHistory.find(
+    (item) => item.decision === 'APPROVED'
+  );
 
   const details = useMemo(() => {
     return Array.isArray(data?.details)
@@ -543,10 +735,19 @@ export default function UATDetail() {
       return;
     }
 
+    const isResubmit = header?.status === 'REVISION_REQUESTED';
+
     const result = await Swal.fire({
       icon: 'question',
-      title: 'Submit for Approval?',
+      title: isResubmit
+        ? 'Submit Ulang for Approval?'
+        : 'Submit for Approval?',
       text: 'Dokumen akan dikirim ke Approver.',
+      input: 'textarea',
+      inputLabel: 'Catatan untuk approver (opsional)',
+      inputPlaceholder: isResubmit
+        ? 'Jelaskan perbaikan yang sudah dilakukan...'
+        : 'Catatan...',
       showCancelButton: true,
       confirmButtonText: 'Ya, Submit',
       cancelButtonText: 'Batal',
@@ -562,6 +763,9 @@ export default function UATDetail() {
         `/uat/${id}/submit-approval`,
         {
           method: 'POST',
+          body: JSON.stringify({
+            notes: String(result.value || '').trim(),
+          }),
         }
       );
 
@@ -588,11 +792,20 @@ export default function UATDetail() {
   // ============================================
 
   function openApproval(decision) {
-    if (!canApprove) return;
+    if (!canApprove || isOwnSubmission) return;
 
     setApprovalDecision(decision);
     setApprovalNotes('');
+    setReopenIds([]);
     setApprovalModal(true);
+  }
+
+  function toggleReopen(detailId) {
+    setReopenIds((prev) =>
+      prev.includes(detailId)
+        ? prev.filter((x) => x !== detailId)
+        : [...prev, detailId]
+    );
   }
 
   // ============================================
@@ -605,6 +818,7 @@ export default function UATDetail() {
     setApprovalModal(false);
     setApprovalDecision('');
     setApprovalNotes('');
+    setReopenIds([]);
   }
 
   // ============================================
@@ -612,9 +826,18 @@ export default function UATDetail() {
   // ============================================
 
   async function saveApproval() {
-    if (!canApprove) return;
+    if (!canApprove || isOwnSubmission) return;
 
     if (!approvalDecision) return;
+
+    const confirmText = {
+      APPROVED: 'Dokumen akan di-approve dan tidak bisa diubah lagi.',
+      REJECTED: 'Dokumen akan ditolak permanen.',
+      REVISION_REQUESTED:
+        reopenIds.length > 0
+          ? `Dokumen dikembalikan untuk revisi. ${reopenIds.length} test case akan dibuka ulang (OPEN).`
+          : 'Dokumen dikembalikan ke tim untuk revisi.',
+    }[approvalDecision];
 
     if (
       approvalDecision !== 'APPROVED' &&
@@ -629,6 +852,18 @@ export default function UATDetail() {
       return;
     }
 
+    const confirmation = await Swal.fire({
+      icon: approvalDecision === 'APPROVED' ? 'question' : 'warning',
+      title: 'Konfirmasi keputusan',
+      text: confirmText,
+      showCancelButton: true,
+      confirmButtonText: 'Ya, lanjutkan',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#e11d48',
+    });
+
+    if (!confirmation.isConfirmed) return;
+
     try {
       setProcessing(true);
 
@@ -639,6 +874,10 @@ export default function UATDetail() {
           body: JSON.stringify({
             decision: approvalDecision,
             notes: approvalNotes.trim(),
+            ...(approvalDecision === 'REVISION_REQUESTED' &&
+            reopenIds.length > 0
+              ? { reopen_detail_ids: reopenIds }
+              : {}),
           }),
         }
       );
@@ -646,6 +885,7 @@ export default function UATDetail() {
       setApprovalModal(false);
       setApprovalDecision('');
       setApprovalNotes('');
+      setReopenIds([]);
 
       setRefreshKey((prev) => prev + 1);
 
@@ -785,6 +1025,22 @@ export default function UATDetail() {
             />
           </button>
 
+          {/* PRINT / PDF */}
+
+          {header.status !== 'DRAFT' && (
+            <button
+              type="button"
+              onClick={() =>
+                printUATDocument({ header, details, approvedEntry })
+              }
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            >
+              <Printer size={16} />
+              Print / PDF
+            </button>
+          )}
+
           {/* EDIT & DELETE DRAFT */}
 
           {header.status === 'DRAFT' && (
@@ -813,7 +1069,7 @@ export default function UATDetail() {
 
           {/* SUBMIT FOR APPROVAL */}
 
-          {header.status === 'IN_PROGRESS' && (
+          {isTestable && (
             <button
               type="button"
               onClick={submitForApproval}
@@ -830,7 +1086,9 @@ export default function UATDetail() {
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Send size={16} />
-              Submit for Approval
+              {header.status === 'REVISION_REQUESTED'
+                ? 'Submit Ulang'
+                : 'Submit for Approval'}
             </button>
           )}
 
@@ -844,6 +1102,71 @@ export default function UATDetail() {
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
           {error}
+        </div>
+      )}
+
+      {/* ========================================
+          BANNER STATUS APPROVAL
+      ======================================== */}
+
+      {header.status === 'REVISION_REQUESTED' && (
+        <div className="flex items-start gap-3 rounded-xl border border-orange-200 bg-orange-50 p-4">
+          <AlertTriangle size={22} className="shrink-0 text-orange-600" />
+          <div>
+            <p className="text-sm font-bold text-orange-800">
+              Approver meminta revisi
+              {lastRevision?.username ? ` (oleh ${lastRevision.username})` : ''}
+            </p>
+            {lastRevision?.notes && (
+              <p className="mt-1 whitespace-pre-wrap text-sm text-orange-700">
+                {lastRevision.notes}
+              </p>
+            )}
+            <p className="mt-2 text-xs text-orange-600">
+              Lakukan testing ulang pada test case yang OPEN, lalu klik
+              “Submit Ulang”.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {header.status === 'WAITING_APPROVAL' && (
+        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <Clock3 size={22} className="shrink-0 text-amber-600" />
+          <div>
+            <p className="text-sm font-bold text-amber-800">
+              Menunggu keputusan approver
+            </p>
+            <p className="mt-1 text-xs text-amber-700">
+              Disubmit oleh {header.submitted_by_name || '-'}
+              {header.submitted_at ? ` pada ${header.submitted_at}` : ''}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {header.status === 'APPROVED' && (
+        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+          <CheckCircle2 size={22} className="shrink-0 text-emerald-600" />
+          <p className="text-sm font-bold text-emerald-800">
+            Dokumen UAT telah disetujui.
+          </p>
+        </div>
+      )}
+
+      {header.status === 'REJECTED' && (
+        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
+          <XCircle size={22} className="shrink-0 text-red-600" />
+          <div>
+            <p className="text-sm font-bold text-red-800">
+              Dokumen UAT ditolak
+            </p>
+            {lastRejection?.notes && (
+              <p className="mt-1 whitespace-pre-wrap text-sm text-red-700">
+                {lastRejection.notes}
+              </p>
+            )}
+          </div>
         </div>
       )}
 
@@ -1005,7 +1328,7 @@ export default function UATDetail() {
 
         </div>
 
-        {header.status === 'IN_PROGRESS' &&
+        {isTestable &&
           statistics.allClosed && (
             <div className="mt-5 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
 
@@ -1141,7 +1464,7 @@ export default function UATDetail() {
 
                   <td className="px-4 py-4 text-center">
 
-                    {header.status === 'IN_PROGRESS' ? (
+                    {isTestable ? (
                       <button
                         type="button"
                         onClick={() => openTesting(item)}
@@ -1200,6 +1523,12 @@ export default function UATDetail() {
 
             </div>
 
+            {isOwnSubmission ? (
+              <p className="rounded-xl bg-white/70 px-4 py-3 text-sm text-amber-800">
+                Anda yang mengirim dokumen ini untuk approval, jadi keputusan
+                harus diberikan oleh approver lain.
+              </p>
+            ) : (
             <div className="flex flex-wrap gap-3">
 
               <button
@@ -1233,9 +1562,67 @@ export default function UATDetail() {
               </button>
 
             </div>
+            )}
 
           </section>
         )}
+
+      {/* ========================================
+          PENGESAHAN (TTD) — hanya saat APPROVED
+      ======================================== */}
+
+      {header.status === 'APPROVED' && (
+        <section className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
+
+          <div className="mb-6 flex items-center gap-3">
+            <div className="rounded-xl bg-emerald-50 p-3 text-emerald-600">
+              <ShieldCheck size={21} />
+            </div>
+
+            <div>
+              <h2 className="text-lg font-bold text-slate-800">
+                Pengesahan
+              </h2>
+              <p className="text-sm text-slate-400">
+                Dokumen UAT telah disetujui
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap justify-end gap-10">
+
+            <div className="w-56 text-center">
+              <p className="text-sm text-slate-600">Dibuat oleh,</p>
+              <div className="h-24" />
+              <p className="border-t border-slate-800 pt-1 text-sm font-bold text-slate-800">
+                {header.pic_name || '-'}
+              </p>
+              <p className="text-xs text-slate-400">PIC</p>
+            </div>
+
+            <div className="w-56 text-center">
+              <p className="text-sm text-slate-600">Disetujui oleh,</p>
+              <div className="flex h-24 items-center justify-center">
+                <img
+                  src={ttdApprover}
+                  alt="Tanda tangan approver"
+                  className="max-h-20 w-auto object-contain"
+                  draggable={false}
+                />
+              </div>
+              <p className="border-t border-slate-800 pt-1 text-sm font-bold text-slate-800">
+                {approvedEntry?.username || '-'}
+              </p>
+              <p className="text-xs text-slate-400">
+                {approvedEntry?.decided_at
+                  ? formatDate(approvedEntry.decided_at)
+                  : 'Approver'}
+              </p>
+            </div>
+
+          </div>
+        </section>
+      )}
 
       {/* ========================================
           APPROVAL HISTORY
@@ -1553,6 +1940,47 @@ export default function UATDetail() {
                   className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-rose-400"
                 />
               </div>
+
+              {/* PILIH TEST CASE YANG HARUS DI-TESTING ULANG */}
+
+              {approvalDecision === 'REVISION_REQUESTED' &&
+                details.length > 0 && (
+                  <div>
+                    <p className="mb-2 text-sm font-semibold text-slate-700">
+                      Test case yang perlu di-testing ulang
+                      <span className="ml-1 font-normal text-slate-400">
+                        (opsional)
+                      </span>
+                    </p>
+
+                    <div className="max-h-48 space-y-1 overflow-y-auto rounded-xl border border-slate-200 p-2">
+                      {details.map((item) => (
+                        <label
+                          key={item.detail_id}
+                          className="flex cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-slate-50"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={reopenIds.includes(item.detail_id)}
+                            onChange={() => toggleReopen(item.detail_id)}
+                            disabled={processing}
+                            className="mt-0.5 accent-rose-600"
+                          />
+                          <span className="text-slate-700">
+                            <span className="font-semibold">
+                              #{item.line_no}
+                            </span>{' '}
+                            {item.scenario_name || item.feature_name || '-'}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+
+                    <p className="mt-2 text-xs text-slate-400">
+                      Test case yang dicentang akan kembali ke status OPEN.
+                    </p>
+                  </div>
+                )}
 
             </div>
 

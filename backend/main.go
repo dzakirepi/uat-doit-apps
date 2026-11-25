@@ -393,6 +393,41 @@ func main() {
 	// UAT APPROVAL
 	// =====================================================
 
+	// Kode menu yang dipakai untuk hak akses approval UAT.
+	// Kolom Approve / Reject / Request Revision diatur di
+	// User Privilege pada baris menu ini.
+	// Pastikan sama dengan kode menu Dashboard di tabel mst_menu.
+	const uatApprovalMenu = "DASHBOARD"
+
+	approvalPermissions := map[string]fiber.Handler{
+		"APPROVED":           can(uatApprovalMenu, "approve"),
+		"REJECTED":           can(uatApprovalMenu, "reject"),
+		"REVISION_REQUESTED": can(uatApprovalMenu, "request_revision"),
+	}
+
+	// Cek permission sesuai jenis keputusan yang dikirim
+	requireDecisionPermission := func(c *fiber.Ctx) error {
+		var body struct {
+			Decision string `json:"decision"`
+		}
+
+		if err := c.BodyParser(&body); err != nil {
+			return fiber.NewError(fiber.StatusBadRequest, "JSON tidak valid")
+		}
+
+		decision := strings.ToUpper(strings.TrimSpace(body.Decision))
+
+		permission, ok := approvalPermissions[decision]
+		if !ok {
+			return fiber.NewError(
+				fiber.StatusBadRequest,
+				"Decision harus APPROVED, REJECTED, atau REVISION_REQUESTED",
+			)
+		}
+
+		return permission(c)
+	}
+
 	// Submit for Approval
 	api.Post(
 		"/uat/:id/submit-approval",
@@ -408,13 +443,26 @@ func main() {
 	)
 
 	// Approve / Reject / Request Revision
-	// WAJIB memakai permission approval sebelum route diaktifkan.
 	api.Post(
 		"/uat/:id/decision",
 		authMiddleware,
-		can("UAT_APPROVAL", "approve"),
+		requireDecisionPermission,
 		uatApprovalController.Decide,
 	)
+
+	// Menu Approval (inbox approver)
+	// Dipanggil halaman UATApproval.jsx
+	api.Get(
+		"/uat-approvals/pending",
+		authMiddleware,
+		can(uatApprovalMenu, "approve"),
+		uatApprovalController.Pending,
+	)
+
+	// ========================================
+	// START SERVER
+	// ========================================
+
 	port := strings.TrimSpace(os.Getenv("APP_PORT"))
 
 	if port == "" {
