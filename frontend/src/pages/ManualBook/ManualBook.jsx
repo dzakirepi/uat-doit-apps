@@ -6,7 +6,7 @@ import {
   Plus, Search, FileText, Download, Save,
   Eye, Edit3, Trash2, History, Send,
   ArrowLeft, RefreshCw, X, BookOpen,
-  CalendarDays, UserRound, FolderOpen
+  CalendarDays, UserRound, FolderOpen, ChevronDown
 } from 'lucide-react';
 
 import { manualBookService } from '../../services/manualBookService';
@@ -97,6 +97,15 @@ export default function ManualBook() {
 
   const [revisions, setRevisions] = useState([]);
   const [showRevisions, setShowRevisions] = useState(false);
+
+    const [collapsed, setCollapsed] = useState({
+    cover: false,
+    content: false,
+  });
+
+  const toggleSection = (key) => {
+    setCollapsed((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   const isEditing = Boolean(currentBook?.manual_book_id);
   const isPublished = currentBook?.status === 'published';
@@ -617,78 +626,103 @@ export default function ManualBook() {
           </div>
         </div>
 
-        <section className="manual-cover-section">
-          <div className="manual-section-title">
+                <section className="manual-cover-section">
+          <button
+            type="button"
+            className="manual-section-title manual-section-toggle"
+            onClick={() => toggleSection('cover')}
+            aria-expanded={!collapsed.cover}
+          >
             <Eye size={18} />
             Preview Cover
-            <span className="manual-fixed-label">TEMPLATE TETAP</span>
-          </div>
+            <span className="manual-section-right">
+              <span className="manual-fixed-label">TEMPLATE TETAP</span>
+              <ChevronDown
+                size={18}
+                className={`manual-chevron ${collapsed.cover ? 'collapsed' : ''}`}
+              />
+            </span>
+          </button>
 
-          <div className="manual-cover-stage">
-            <div className="manual-cover">
-              <div className="manual-cover-top">
-                <div className="manual-cover-brand">
-                  <div className="manual-cover-logo">DOIT</div>
-                  <div>
-                    <strong>DIGITAL OPTIMA INTEGRA</strong>
-                    <small>INFORMATION TECHNOLOGY SOLUTION</small>
+          <div className="manual-collapse" hidden={collapsed.cover}>
+            <div className="manual-cover-stage">
+              <div className="manual-cover">
+                <div className="manual-cover-top">
+                  <div className="manual-cover-brand">
+                    <div className="manual-cover-logo">DOIT</div>
+                    <div>
+                      <strong>DIGITAL OPTIMA INTEGRA</strong>
+                      <small>INFORMATION TECHNOLOGY SOLUTION</small>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="manual-cover-center">
-                <div className="manual-cover-line" />
-                <span>USER GUIDE DOCUMENTATION</span>
-                {/* <h2>MANUAL BOOK</h2>
-                <h3>{form.title || 'Nama Manual Book'}</h3> */}
-                <h2>{form.title.trim() || 'MANUAL BOOK'}</h2>
+                <div className="manual-cover-center">
+                  <div className="manual-cover-line" />
+                  <span>USER GUIDE DOCUMENTATION</span>
+                  <h2>{form.title.trim() || 'MANUAL BOOK'}</h2>
 
-                <div className="manual-cover-system">
-                  <span>CUSTOMER</span>
-                  <strong>
-                    {getId(selectedCustomer, 'customer_name', 'name') ||
-                      'Nama Customer'}
-                  </strong>
+                  <div className="manual-cover-system">
+                    <span>CUSTOMER</span>
+                    <strong>
+                      {getId(selectedCustomer, 'customer_name', 'name') ||
+                        'Nama Customer'}
+                    </strong>
 
-                  <span>SYSTEM / PROJECT</span>
-                  <strong>
-                    {getId(selectedProject, 'project_name', 'name') ||
-                      'Nama System'}
-                  </strong>
+                    <span>SYSTEM / PROJECT</span>
+                    <strong>
+                      {getId(selectedProject, 'project_name', 'name') ||
+                        'Nama System'}
+                    </strong>
+                  </div>
                 </div>
-              </div>
 
-              <div className="manual-cover-bottom">
-                <div>
-                  <strong>DOCUMENTATION</strong>
-                  <span>MANUAL BOOK</span>
+                <div className="manual-cover-bottom">
+                  <div>
+                    <strong>DOCUMENTATION</strong>
+                    <span>MANUAL BOOK</span>
+                  </div>
+                  <div className="manual-cover-rev">REV 1</div>
                 </div>
-                <div className="manual-cover-rev">REV 1</div>
               </div>
             </div>
           </div>
         </section>
 
         <section className="manual-writing-section">
-          <div className="manual-section-title">
+          <button
+            type="button"
+            className="manual-section-title manual-section-toggle"
+            onClick={() => toggleSection('content')}
+            aria-expanded={!collapsed.content}
+          >
             <Edit3 size={18} />
             Isi Manual Book
-          </div>
+            <span className="manual-section-right">
+              <ChevronDown
+                size={18}
+                className={`manual-chevron ${collapsed.content ? 'collapsed' : ''}`}
+              />
+            </span>
+          </button>
 
-          {isPublished ? (
-            <div
-              className="manual-readonly-content"
-              dangerouslySetInnerHTML={{
-                __html: sanitizeHTML(editorHTML),
-              }}
-            />
-          ) : (
-            <ManualBookEditor
-              key={currentBook?.manual_book_id || 'new-manual-book'}
-              initialContent={editorContent}
-              onChange={handleEditorChange}
-            />
-          )}
+          {/* Pakai hidden (bukan unmount) supaya undo/redo editor tidak hilang */}
+          <div className="manual-collapse" hidden={collapsed.content}>
+            {isPublished ? (
+              <div
+                className="manual-readonly-content"
+                dangerouslySetInnerHTML={{
+                  __html: sanitizeHTML(editorHTML),
+                }}
+              />
+            ) : (
+              <ManualBookEditor
+                key={currentBook?.manual_book_id || 'new-manual-book'}
+                initialContent={editorContent}
+                onChange={handleEditorChange}
+              />
+            )}
+          </div>
         </section>
 
         {showRevisions && (

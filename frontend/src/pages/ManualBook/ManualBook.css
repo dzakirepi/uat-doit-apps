@@ -778,17 +778,40 @@
   overscroll-behavior: contain;
 }
 
+/* Wadah semua halaman */
 .manual-editor-content {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
   width: 794px;
-  min-height: 1123px;
-  padding: 75px 75px;
   outline: none;
   color: #202938;
-  background: #fff;
-  box-shadow: 0 3px 18px rgba(20, 32, 55, 0.08);
   font-family: Arial, sans-serif;
   font-size: 12pt;
   line-height: 1.65;
+  counter-reset: sheet;
+}
+
+/* Satu halaman A4 */
+.manual-sheet {
+  position: relative;
+  min-height: 1123px;
+  padding: 75px;
+  background: #fff;
+  box-shadow: 0 3px 18px rgba(20, 32, 55, 0.08);
+  counter-increment: sheet;
+}
+
+/* Nomor halaman di pojok kanan bawah */
+.manual-sheet::after {
+  position: absolute;
+  right: 35px;
+  bottom: 25px;
+  color: #a0aabb;
+  content: counter(sheet);
+  font-size: 9pt;
+  pointer-events: none;
+  user-select: none;
 }
 
 .manual-editor-content p {
@@ -813,10 +836,57 @@
   font-weight: 750;
 }
 
-.manual-editor-content ul,
+/* .manual-editor-content ul,
 .manual-editor-content ol {
   padding-left: 27px;
   margin: 10px 0;
+} */
+
+/* List: kembalikan bullet & nomor yang dihapus Tailwind preflight */
+.manual-editor-content ul,
+.manual-editor-content ol,
+.manual-readonly-content ul,
+.manual-readonly-content ol {
+  padding-left: 27px;
+  margin: 10px 0;
+}
+
+.manual-editor-content ul,
+.manual-readonly-content ul {
+  list-style: disc;
+}
+
+.manual-editor-content ol,
+.manual-readonly-content ol {
+  list-style: decimal;
+}
+
+/* List bertingkat */
+.manual-editor-content ul ul,
+.manual-readonly-content ul ul {
+  list-style: circle;
+}
+
+.manual-editor-content ul ul ul,
+.manual-readonly-content ul ul ul {
+  list-style: square;
+}
+
+.manual-editor-content ol ol,
+.manual-readonly-content ol ol {
+  list-style: lower-alpha;
+}
+
+.manual-editor-content li,
+.manual-readonly-content li {
+  display: list-item;
+  margin: 4px 0;
+}
+
+/* TipTap membungkus isi <li> dengan <p>, hilangkan margin bawahnya */
+.manual-editor-content li > p,
+.manual-readonly-content li > p {
+  margin: 0;
 }
 
 .manual-editor-content li {
@@ -1088,4 +1158,184 @@
   .manual-page {
     padding: 12px;
   }
+}
+
+/* Table picker */
+.mb-table-picker { position: relative; }
+
+.mb-table-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 50;
+  padding: 10px;
+  border: 1px solid #e1e6ee;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15);
+}
+
+.mb-table-label {
+  margin-bottom: 8px;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mb-table-grid { display: grid; gap: 3px; }
+
+.mb-table-cell {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 2px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.mb-table-cell.active {
+  border-color: #3156c9;
+  background: #dbe4ff;
+}
+
+.mb-table-divider {
+  height: 1px;
+  margin: 10px 0;
+  background: #edf0f4;
+}
+
+.mb-table-custom {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.mb-table-custom label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #64748b;
+  font-size: 10px;
+}
+
+.mb-table-custom input {
+  width: 54px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid #e1e6ee;
+  border-radius: 6px;
+  font-size: 11px;
+  outline: none;
+}
+
+.mb-table-insert {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  background: #3156c9;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Table tools (saat kursor di tabel) */
+.mb-table-tools { flex-wrap: wrap; }
+
+.mb-table-tools-label {
+  margin-right: 3px;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.mb-tool.mb-text-tool {
+  width: auto;
+  flex: 0 0 auto;
+  padding: 0 8px;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.mb-tool.mb-text-tool.danger:hover {
+  color: #dc2626;
+  background: #fff0f0;
+}
+
+/* Seleksi sel & resize kolom TipTap */
+.manual-editor-content .tableWrapper { overflow-x: auto; }
+
+.manual-editor-content td,
+.manual-editor-content th { position: relative; }
+
+.manual-editor-content .selectedCell::after {
+  position: absolute;
+  inset: 0;
+  background: rgba(49, 86, 201, 0.12);
+  content: "";
+  pointer-events: none;
+}
+
+.manual-editor-content .column-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  bottom: -2px;
+  width: 4px;
+  background: #3156c9;
+  pointer-events: none;
+}
+
+.manual-editor-content.resize-cursor { cursor: col-resize; }
+
+/* Section bisa dibuka-tutup */
+.manual-section-toggle {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.manual-section-toggle:hover {
+  color: #3156c9;
+}
+
+.manual-section-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.manual-section-right .manual-fixed-label {
+  margin-left: 0;
+}
+
+.manual-chevron {
+  color: #64748b;
+  transition: transform 0.2s ease;
+}
+
+.manual-chevron.collapsed {
+  transform: rotate(-90deg);
+}
+
+.manual-collapse[hidden] {
+  display: none !important;
+}
+
+/* Info halaman di toolbar */
+.mb-sheet-info {
+  min-width: 42px;
+  padding: 0 4px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 650;
+  text-align: center;
 }
