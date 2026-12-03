@@ -97,6 +97,7 @@ func main() {
 	uatTestingController := controllers.NewUATTestingController(config.DB)
 	uatApprovalController := controllers.NewUATApprovalController(config.DB)
 	manualBookController := controllers.NewManualBookController(config.DB)
+	uatSignatoryController := controllers.NewUATSignatoryController(config.DB)
 	// ========================================
 	// INITIALIZE MIDDLEWARE
 	// ========================================
@@ -389,45 +390,6 @@ func main() {
 		uatTestingController.Execute,
 	)
 
-	// =====================================================
-	// UAT APPROVAL
-	// =====================================================
-
-	// Kode menu yang dipakai untuk hak akses approval UAT.
-	// Kolom Approve / Reject / Request Revision diatur di
-	// User Privilege pada baris menu ini.
-	// Pastikan sama dengan kode menu Dashboard di tabel mst_menu.
-	const uatApprovalMenu = "DASHBOARD"
-
-	approvalPermissions := map[string]fiber.Handler{
-		"APPROVED":           can(uatApprovalMenu, "approve"),
-		"REJECTED":           can(uatApprovalMenu, "reject"),
-		"REVISION_REQUESTED": can(uatApprovalMenu, "request_revision"),
-	}
-
-	// Cek permission sesuai jenis keputusan yang dikirim
-	requireDecisionPermission := func(c *fiber.Ctx) error {
-		var body struct {
-			Decision string `json:"decision"`
-		}
-
-		if err := c.BodyParser(&body); err != nil {
-			return fiber.NewError(fiber.StatusBadRequest, "JSON tidak valid")
-		}
-
-		decision := strings.ToUpper(strings.TrimSpace(body.Decision))
-
-		permission, ok := approvalPermissions[decision]
-		if !ok {
-			return fiber.NewError(
-				fiber.StatusBadRequest,
-				"Decision harus APPROVED, REJECTED, atau REVISION_REQUESTED",
-			)
-		}
-
-		return permission(c)
-	}
-
 	// Submit for Approval
 	api.Post(
 		"/uat/:id/submit-approval",
@@ -442,21 +404,30 @@ func main() {
 		uatApprovalController.History,
 	)
 
-	// Approve / Reject / Request Revision
+	// Approve / Reject / Request Revision (hanya PIC)
 	api.Post(
 		"/uat/:id/decision",
 		authMiddleware,
-		requireDecisionPermission,
 		uatApprovalController.Decide,
 	)
 
-	// Menu Approval (inbox approver)
-	// Dipanggil halaman UATApproval.jsx
+	// Menu Approval (inbox PIC)
 	api.Get(
 		"/uat-approvals/pending",
 		authMiddleware,
-		can(uatApprovalMenu, "approve"),
 		uatApprovalController.Pending,
+	)
+
+	api.Post(
+		"/uat/:id/signatories",
+		authMiddleware,
+		uatSignatoryController.Add,
+	)
+
+	api.Delete(
+		"/uat/:id/signatories/:signatory_id",
+		authMiddleware,
+		uatSignatoryController.Delete,
 	)
 
 	// ========================================

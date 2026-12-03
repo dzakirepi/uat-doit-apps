@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Plus,
@@ -10,7 +10,6 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import Swal from 'sweetalert2';
-import { useAuth } from '../context/AuthContext';
 
 // Sesuaikan path ini dengan lokasi logo doit di project kamu
 import logoDoit from '../assets/logo-doit.png';
@@ -120,15 +119,9 @@ function createEmptyDetail() {
 // =========================================
 
 export default function UATForm() {
-  const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useAuth();
-
-  const isExternal = /\/external(?:\/|$)/i.test(location.pathname);
-  const title = isExternal ? 'External UAT' : 'Internal UAT';
 
   const [form, setForm] = useState({
-    uat_type: isExternal ? 'EXTERNAL' : 'INTERNAL',
     customer_id: '',
     project_id: '',
     pic_employee_id: '',
@@ -148,8 +141,6 @@ export default function UATForm() {
   const [details, setDetails] = useState(() => [createEmptyDetail()]);
   const [saving, setSaving] = useState(false);
   const [loadingStepsRow, setLoadingStepsRow] = useState(null); // uid baris yang sedang memuat steps
-
-  const testingBy = user?.employee_name || user?.name || user?.username || 'User';
 
   // =========================================
   // LOAD MASTER DATA
@@ -361,7 +352,6 @@ export default function UATForm() {
     // *_manual selalu diisi nama (dari master atau ketikan) supaya backend bisa
     // mencari / menambahkan master di bawah parent yang benar.
     const payload = {
-      uat_type: form.uat_type,
       customer_id: Number(form.customer_id),
       project_id: Number(form.project_id),
       pic_employee_id: Number(form.pic_employee_id),
@@ -432,22 +422,21 @@ export default function UATForm() {
   // STYLES
   // =========================================
 
-  
-const headerSelect =
+  const headerSelect =
   'w-full min-w-0 max-w-none bg-transparent px-2 py-1.5 text-sm text-slate-800 outline-none focus:bg-rose-50 disabled:cursor-not-allowed disabled:text-slate-400';
 
-const cell = 'border border-slate-300 align-top';
+  const cell = 'border border-slate-300 align-top';
 
-const cellInput =
+  const cellInput =
   'block box-border w-full min-w-0 min-h-[88px] resize-y bg-transparent px-2 py-2 text-sm leading-5 text-slate-800 outline-none placeholder:text-slate-400 focus:bg-rose-50';
 
-const cellSelect =
+  const cellSelect =
   'block box-border w-full min-w-0 bg-transparent px-2 py-2 text-sm text-slate-700 outline-none focus:bg-rose-50 disabled:cursor-not-allowed disabled:text-slate-400';
 
-const manualInput =
+  const manualInput =
   'block box-border w-full min-w-0 min-h-[56px] resize-y border-t border-dashed border-slate-300 bg-transparent px-2 py-2 text-sm leading-5 text-slate-800 outline-none placeholder:text-slate-400 focus:bg-rose-50';
 
-const th =
+  const th =
   'border border-slate-300 bg-slate-100 px-2 py-3 text-center text-xs font-bold text-slate-800';
 
   const infoRows = [
@@ -490,7 +479,7 @@ const th =
       ),
     },
     {
-      label: 'PIC',
+      label: 'PIC (Approver)',
       content: (
         <select
           name="pic_employee_id"
@@ -499,7 +488,7 @@ const th =
           disabled={loadingMaster}
           className={headerSelect}
         >
-          <option value="">-- Select PIC --</option>
+          <option value="">-- Select PIC (Approver) --</option>
           {employees.map((item) => (
             <option key={getId('employee', item)} value={getId('employee', item)}>
               {getName('employee', item)}
@@ -539,7 +528,7 @@ const th =
           <ArrowLeft size={18} />
           Back to Dashboard
         </Link>
-        <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">{title}</span>
+        <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">Create UAT</span>
       </div>
 
       {loadingMaster && (
@@ -747,12 +736,13 @@ const th =
                       </span>
                     </td>
 
-                    <td className={`${cell} px-2 py-3 text-sm text-slate-700 leading-5`}>
-                    {formatDateID(form.document_date)}
+                    {/* Testing By & Date terisi otomatis saat testing di halaman detail */}
+                    <td className={`${cell} px-2 py-3 text-center text-sm text-slate-400`}>
+                      -
                     </td>
 
-                    <td className={`${cell} px-2 py-1.5 text-sm text-slate-700`}>
-                      {formatDateID(form.document_date)}
+                    <td className={`${cell} px-2 py-3 text-center text-sm text-slate-400`}>
+                      -
                     </td>
 
                     <td className={cell}>

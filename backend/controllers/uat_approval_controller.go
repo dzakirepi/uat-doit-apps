@@ -2,7 +2,6 @@ package controllers
 
 import (
 	"context"
-	"errors"
 	"strings"
 	"time"
 
@@ -16,6 +15,10 @@ import (
 //	DRAFT -> IN_PROGRESS -> WAITING_APPROVAL -> APPROVED            (final)
 //	                                          -> REJECTED            (final)
 //	                                          -> REVISION_REQUESTED  -> (testing ulang) -> WAITING_APPROVAL
+//
+// Peran:
+//   - Pembuat dokumen (created_by): testing, submit, submit ulang.
+//   - PIC dokumen (pic_employee_id): approver satu-satunya.
 //
 // Setiap submit dan keputusan dicatat di tabel uat_approval sebagai riwayat.
 
@@ -99,20 +102,38 @@ func (h *UATApprovalController) SubmitApproval(c *fiber.Ctx) error {
 	}
 	defer tx.Rollback(ctx)
 
-	var status string
+	acc, err := lockUATAccess(ctx, tx, uatID, userID)
+	if err != nil {
+		return err
+	}
+
+	if !acc.IsCreator {
+		return errOnlyCreator("submit dokumen ini untuk approval")
+	}
+
+	status := acc.Status
+
+	// PIC harus punya akun aktif karena PIC yang akan approve.
+	var picHasUser bool
 
 	err = tx.QueryRow(ctx, `
-		SELECT status
-		FROM uat_header
-		WHERE uat_id = $1
-		FOR UPDATE
-	`, uatID).Scan(&status)
+		SELECT EXISTS (
+			SELECT 1
+			FROM uat_header h
+			JOIN mst_user u ON u.employee_id = h.pic_employee_id
+			WHERE h.uat_id = $1
+			  AND u.is_active = TRUE
+		)
+	`, uatID).Scan(&picHasUser)
 
-	if errors.Is(err, pgx.ErrNoRows) {
-		return fiber.NewError(404, "UAT tidak ditemukan")
-	}
 	if err != nil {
-		return fiber.NewError(500, "Gagal membaca UAT")
+		return fiber.NewError(500, "Gagal memeriksa PIC")
+	}
+	if !picHasUser {
+		return fiber.NewError(
+			409,
+			"PIC dokumen belum memiliki akun user aktif, sehingga tidak ada yang bisa approve",
+		)
 	}
 
 	if !uatTestableStatus(status) {
@@ -227,32 +248,28 @@ func (h *UATApprovalController) Decide(c *fiber.Ctx) error {
 	}
 	defer tx.Rollback(ctx)
 
-	var currentStatus string
-	var submittedBy *int64
-
-	err = tx.QueryRow(ctx, `
-		SELECT status, submitted_by
-		FROM uat_header
-		WHERE uat_id = $1
-		FOR UPDATE
-	`, uatID).Scan(&currentStatus, &submittedBy)
-
-	if errors.Is(err, pgx.ErrNoRows) {
-		return fiber.NewError(404, "UAT tidak ditemukan")
-	}
+	acc, err := lockUATAccess(ctx, tx, uatID, userID)
 	if err != nil {
-		return fiber.NewError(500, "Gagal membaca UAT")
+		return err
 	}
 
-	if currentStatus != uatStatusWaitingApproval {
+	if acc.Status != uatStatusWaitingApproval {
 		return fiber.NewError(409, "UAT belum berada pada tahap approval")
 	}
 
-	// Pengaju tidak boleh meng-approve dokumennya sendiri.
-	if submittedBy != nil && *submittedBy == userID {
+	// Hanya PIC dokumen yang boleh memberi keputusan.
+	if !acc.IsApprover {
 		return fiber.NewError(
 			403,
-			"Anda tidak bisa memberi keputusan pada UAT yang Anda submit sendiri",
+			"Hanya PIC dokumen ini yang bisa memberi keputusan approval",
+		)
+	}
+
+	// Pengaman tambahan: pembuat tidak boleh meng-approve dokumennya sendiri.
+	if acc.IsCreator {
+		return fiber.NewError(
+			403,
+			"Pembuat dokumen tidak bisa memberi keputusan approval",
 		)
 	}
 
@@ -329,7 +346,7 @@ func (h *UATApprovalController) Decide(c *fiber.Ctx) error {
 }
 
 // GET /uat-approvals/pending?search=&page=1&limit=20
-// Daftar UAT yang menunggu keputusan approver.
+// Daftar UAT yang menunggu keputusan user login sebagai PIC.
 func (h *UATApprovalController) Pending(c *fiber.Ctx) error {
 	userID, err := currentUATUserID(c)
 	if err != nil {
@@ -361,7 +378,7 @@ func (h *UATApprovalController) Pending(c *fiber.Ctx) error {
 			COALESCE(su.username, ''),
 			COALESCE(TO_CHAR(h.submitted_at, 'YYYY-MM-DD HH24:MI:SS'), ''),
 			(SELECT COUNT(*) FROM uat_detail d WHERE d.uat_id = h.uat_id)::INTEGER,
-			(h.submitted_by IS DISTINCT FROM $1) AS can_decide,
+			TRUE AS can_decide,
 			COUNT(*) OVER ()::INTEGER
 		FROM uat_header h
 		JOIN mst_customer c ON c.customer_id = h.customer_id
@@ -369,6 +386,12 @@ func (h *UATApprovalController) Pending(c *fiber.Ctx) error {
 		JOIN mst_employee e ON e.employee_id = h.pic_employee_id
 		LEFT JOIN mst_user su ON su.user_id = h.submitted_by
 		WHERE h.status = 'WAITING_APPROVAL'
+		  AND h.pic_employee_id = (
+			SELECT u.employee_id
+			FROM mst_user u
+			WHERE u.user_id = $1
+			  AND u.is_active = TRUE
+		  )
 		  AND (
 			$2 = ''
 			OR h.uat_no ILIKE '%' || $2 || '%'

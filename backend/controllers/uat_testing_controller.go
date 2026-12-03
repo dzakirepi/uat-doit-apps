@@ -25,6 +25,8 @@ type UATTestingInput struct {
 	Remark string `json:"remark"`
 }
 
+// POST /uat/test-cases/:detail_id/execute
+// Hanya pembuat dokumen yang boleh melakukan testing.
 func (h *UATTestingController) Execute(c *fiber.Ctx) error {
 	userID, err := currentUATUserID(c)
 	if err != nil {
@@ -46,11 +48,16 @@ func (h *UATTestingController) Execute(c *fiber.Ctx) error {
 	}
 
 	input.Result = strings.ToUpper(strings.TrimSpace(input.Result))
+	input.Remark = strings.TrimSpace(input.Remark)
 
 	if input.Result != "PASS" &&
 		input.Result != "FAIL" &&
 		input.Result != "BLOCKED" {
 		return fiber.NewError(400, "Result harus PASS, FAIL, atau BLOCKED")
+	}
+
+	if input.Result != "PASS" && input.Remark == "" {
+		return fiber.NewError(400, "Remark wajib diisi untuk hasil FAIL atau BLOCKED")
 	}
 
 	ctx, cancel := context.WithTimeout(c.UserContext(), 15*time.Second)
@@ -80,14 +87,18 @@ func (h *UATTestingController) Execute(c *fiber.Ctx) error {
 
 	var uatID int64
 	var documentStatus string
+	var isCreator bool
 
 	err = tx.QueryRow(ctx, `
-		SELECT h.uat_id, h.status
+		SELECT
+			h.uat_id,
+			h.status,
+			COALESCE(h.created_by = $2, FALSE)
 		FROM uat_detail d
 		JOIN uat_header h ON h.uat_id = d.uat_id
 		WHERE d.detail_id = $1
 		FOR UPDATE OF d, h
-	`, detailID).Scan(&uatID, &documentStatus)
+	`, detailID, userID).Scan(&uatID, &documentStatus, &isCreator)
 
 	if errors.Is(err, pgx.ErrNoRows) {
 		return fiber.NewError(404, "Test case tidak ditemukan")
@@ -96,7 +107,11 @@ func (h *UATTestingController) Execute(c *fiber.Ctx) error {
 		return fiber.NewError(500, "Gagal membaca test case")
 	}
 
-	// DIUBAH: testing juga boleh saat approver meminta revisi.
+	if !isCreator {
+		return errOnlyCreator("melakukan testing pada dokumen ini")
+	}
+
+	// Testing juga boleh saat approver (PIC) meminta revisi.
 	if !uatTestableStatus(documentStatus) {
 		return fiber.NewError(
 			409,
@@ -126,7 +141,7 @@ func (h *UATTestingController) Execute(c *fiber.Ctx) error {
 			remark,
 			executed_by_user_id
 		)
-		VALUES ($1,$2,$3,$4,CURRENT_DATE,$5,$6)
+		VALUES ($1,$2,$3,$4,CURRENT_DATE,NULLIF($5, ''),$6)
 	`,
 		detailID,
 		attemptNo,
@@ -150,7 +165,7 @@ func (h *UATTestingController) Execute(c *fiber.Ctx) error {
 		SET status = $1,
 			testing_by = $2,
 			testing_date = CURRENT_DATE,
-			remark = $3,
+			remark = NULLIF($3, ''),
 			updated_at = NOW()
 		WHERE detail_id = $4
 	`,

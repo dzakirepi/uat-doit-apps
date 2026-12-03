@@ -34,8 +34,9 @@ type UATItemInput struct {
 	Remark         string `json:"remark"`
 }
 
+// Semua dokumen baru memakai satu jenis (uatTypeDefault = "UAT").
+// Field uat_type dari request diabaikan.
 type UATInput struct {
-	UATType       string         `json:"uat_type"`
 	CustomerID    int64          `json:"customer_id"`
 	ProjectID     int64          `json:"project_id"`
 	PICEmployeeID int64          `json:"pic_employee_id"`
@@ -62,6 +63,17 @@ type UATDetailResponse struct {
 	TestingName    *string `json:"testing_name"`
 	TestingDate    *string `json:"testing_date"`
 	Remark         *string `json:"remark"`
+}
+
+// Jenis & prefix nomor untuk dokumen baru: UAT-2026-000001.
+// Dokumen lama tetap INTERNAL (IUAT-) / EXTERNAL (EUAT-).
+const uatTypeDefault = "UAT"
+
+type UATSignatoryResponse struct {
+	SignatoryID int64  `json:"signatory_id"`
+	Name        string `json:"name"`
+	Position    string `json:"position"`
+	SortOrder   int    `json:"sort_order"`
 }
 
 // User ID harus berasal dari middleware Auth, bukan body request.
@@ -101,11 +113,62 @@ func parseUATID(c *fiber.Ctx) (int64, error) {
 	return id, nil
 }
 
-func validateUATInput(in UATInput) error {
-	if in.UATType != "INTERNAL" && in.UATType != "EXTERNAL" {
-		return errors.New("UAT type tidak valid")
+// =====================================================
+// AKSES DOKUMEN
+// Pembuat (created_by)      -> edit/hapus draft, testing, submit
+// PIC (pic_employee_id)     -> approver: Approve / Reject / Request Revision
+// PIC dipetakan ke akun login lewat mst_user.employee_id.
+// =====================================================
+
+type uatAccess struct {
+	Status     string
+	IsCreator  bool
+	IsApprover bool
+}
+
+// Mengunci header UAT (FOR UPDATE) dan membaca peran user terhadap dokumen.
+func lockUATAccess(
+	ctx context.Context,
+	tx pgx.Tx,
+	uatID int64,
+	userID int64,
+) (uatAccess, error) {
+	var acc uatAccess
+
+	err := tx.QueryRow(ctx, `
+		SELECT
+			h.status,
+			COALESCE(h.created_by = $2, FALSE),
+			EXISTS (
+				SELECT 1
+				FROM mst_user u
+				WHERE u.user_id = $2
+				  AND u.is_active = TRUE
+				  AND u.employee_id = h.pic_employee_id
+			)
+		FROM uat_header h
+		WHERE h.uat_id = $1
+		FOR UPDATE OF h
+	`, uatID, userID).Scan(&acc.Status, &acc.IsCreator, &acc.IsApprover)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return acc, fiber.NewError(404, "UAT tidak ditemukan")
+	}
+	if err != nil {
+		return acc, fiber.NewError(500, "Gagal membaca UAT")
 	}
 
+	return acc, nil
+}
+
+func errOnlyCreator(action string) error {
+	return fiber.NewError(
+		fiber.StatusForbidden,
+		"Hanya pembuat dokumen yang bisa "+action,
+	)
+}
+
+func validateUATInput(in UATInput) error {
 	if in.CustomerID <= 0 || in.ProjectID <= 0 ||
 		in.PICEmployeeID <= 0 {
 		return errors.New("Customer, Project, dan PIC wajib diisi")
@@ -141,6 +204,7 @@ func validateUATHeader(
 	ctx context.Context,
 	tx pgx.Tx,
 	in UATInput,
+	userID int64,
 ) error {
 	var exists bool
 
@@ -178,13 +242,39 @@ func validateUATHeader(
 		return errors.New("PIC Employee tidak ditemukan")
 	}
 
+	// PIC = approver, jadi PIC wajib punya akun login aktif
+	// dan tidak boleh orang yang sama dengan pembuat dokumen.
+	var picHasUser bool
+	var picIsCreator bool
+
+	err = tx.QueryRow(ctx, `
+		SELECT
+			EXISTS (
+				SELECT 1 FROM mst_user
+				WHERE employee_id = $1 AND is_active = TRUE
+			),
+			EXISTS (
+				SELECT 1 FROM mst_user
+				WHERE employee_id = $1 AND user_id = $2
+			)
+	`, in.PICEmployeeID, userID).Scan(&picHasUser, &picIsCreator)
+
+	if err != nil {
+		return err
+	}
+	if !picHasUser {
+		return errors.New("PIC belum memiliki akun user aktif, sehingga tidak bisa menjadi approver")
+	}
+	if picIsCreator {
+		return errors.New("PIC adalah approver, jadi tidak boleh diisi dengan diri sendiri sebagai pembuat dokumen")
+	}
+
 	return nil
 }
 
 func nextUATNumber(
 	ctx context.Context,
 	tx pgx.Tx,
-	uatType string,
 	date string,
 ) (string, error) {
 	t, err := time.Parse("2006-01-02", date)
@@ -204,274 +294,16 @@ func nextUATNumber(
 		DO UPDATE SET
 			last_number = uat_number_counter.last_number + 1
 		RETURNING last_number
-	`, uatType, year).Scan(&number)
+	`, uatTypeDefault, year).Scan(&number)
 
 	if err != nil {
 		return "", err
 	}
 
-	prefix := "IUAT"
-	if uatType == "EXTERNAL" {
-		prefix = "EUAT"
-	}
-
-	return fmt.Sprintf("%s-%d-%06d", prefix, year, number), nil
+	return fmt.Sprintf("UAT-%d-%06d", year, number), nil
 }
 
-// func resolveUATMaster(ctx context.Context, tx pgx.Tx, table string, idColumn string, nameColumn string, parentColumn string, parentID int64, selectedID *int64, manual string, userID int64) (int64, string, error) {
-// 	var id int64
-// 	var name string
-
-// 	if selectedID != nil {
-// 		if *selectedID <= 0 {
-// 			return 0, "", errors.New("Master ID tidak valid")
-// 		}
-
-// 		query := fmt.Sprintf(`
-// 			SELECT %s, %s
-// 			FROM %s
-// 			WHERE %s = $1
-// 			  AND %s = $2
-// 			  AND is_active = TRUE
-// 		`, idColumn, nameColumn, table, idColumn, parentColumn)
-
-// 		err := tx.QueryRow(
-// 			ctx, query, *selectedID, parentID,
-// 		).Scan(&id, &name)
-
-// 		if err == nil {
-// 			return id, name, nil
-// 		}
-// 		if !errors.Is(err, pgx.ErrNoRows) {
-// 			return 0, "", err
-// 		}
-
-// 		// Master yang dipilih bukan milik parent ini (mis. dropdown fitur/scenario
-// 		// bersifat umum). Jika nama dikirim, lanjut cari/buat berdasarkan nama
-// 		// di bawah parent yang benar.
-// 		if strings.TrimSpace(manual) == "" {
-// 			return 0, "", errors.New("Pilihan master tidak sesuai hierarki")
-// 		}
-// 	}
-
-// 	manual = strings.TrimSpace(manual)
-// 	if manual == "" {
-// 		return 0, "", errors.New("Nama master wajib diisi")
-// 	}
-
-// 	lookup := fmt.Sprintf(`
-// 		SELECT %s, %s
-// 		FROM %s
-// 		WHERE %s = $1
-// 		  AND LOWER(TRIM(%s)) = LOWER($2)
-// 		ORDER BY %s
-// 		LIMIT 1
-// 	`, idColumn, nameColumn, table,
-// 		parentColumn, nameColumn, idColumn)
-
-// 	err := tx.QueryRow(ctx, lookup, parentID, manual).
-// 		Scan(&id, &name)
-
-// 	if err == nil {
-// 		return id, name, nil
-// 	}
-// 	if !errors.Is(err, pgx.ErrNoRows) {
-// 		return 0, "", err
-// 	}
-
-// 	// Nama tabel dan kolom berasal dari pemanggilan internal,
-// 	// bukan dari request user.
-// 	insert := fmt.Sprintf(`
-// 		INSERT INTO %s (
-// 			%s, %s, is_active, created_by
-// 		)
-// 		VALUES ($1, $2, TRUE, $3)
-// 		RETURNING %s, %s
-// 	`, table, parentColumn, nameColumn, idColumn, nameColumn)
-
-// 	err = tx.QueryRow(ctx, insert, parentID, manual, userID).
-// 		Scan(&id, &name)
-
-// 	return id, name, err
-// }
-
-// func resolveUATStep(ctx context.Context, tx pgx.Tx, scenarioID int64, selectedID *int64, manual string, userID int64) (int64, string, error) {
-// 	manual = strings.TrimSpace(manual)
-
-// 	// Step dipilih langsung / teks persis sama dengan step di master.
-// 	if selectedID != nil {
-// 		return resolveUATMaster(
-// 			ctx, tx,
-// 			"mst_test_steps", "step_id", "steps_text", "scenario_id",
-// 			scenarioID, selectedID, manual, userID,
-// 		)
-// 	}
-
-// 	if manual == "" {
-// 		return 0, "", errors.New("Test Steps wajib diisi")
-// 	}
-
-// 	var id int64
-// 	var text string
-
-// 	err := tx.QueryRow(ctx, `
-// 		SELECT step_id, steps_text
-// 		FROM mst_test_steps
-// 		WHERE scenario_id = $1
-// 		  AND LOWER(TRIM(steps_text)) = LOWER($2)
-// 		ORDER BY step_id
-// 		LIMIT 1
-// 	`, scenarioID, manual).Scan(&id, &text)
-
-// 	if err == nil {
-// 		return id, text, nil
-// 	}
-// 	if !errors.Is(err, pgx.ErrNoRows) {
-// 		return 0, "", err
-// 	}
-
-// 	// Scenario sudah punya step di master (mis. hasil auto-isi beberapa step
-// 	// yang digabung jadi satu teks). Jangan tambah step gabungan ke master;
-// 	// cukup referensikan step pertama. Teks aslinya disimpan di snapshot.
-// 	err = tx.QueryRow(ctx, `
-// 		SELECT step_id, steps_text
-// 		FROM mst_test_steps
-// 		WHERE scenario_id = $1
-// 		  AND is_active = TRUE
-// 		ORDER BY step_id
-// 		LIMIT 1
-// 	`, scenarioID).Scan(&id, &text)
-
-// 	if err == nil {
-// 		return id, manual, nil
-// 	}
-// 	if !errors.Is(err, pgx.ErrNoRows) {
-// 		return 0, "", err
-// 	}
-
-// 	// Scenario baru tanpa step: tambahkan step ke master.
-// 	err = tx.QueryRow(ctx, `
-// 		INSERT INTO mst_test_steps (
-// 			scenario_id, steps_text, is_active, created_by
-// 		)
-// 		VALUES ($1, $2, TRUE, $3)
-// 		RETURNING step_id, steps_text
-// 	`, scenarioID, manual, userID).Scan(&id, &text)
-
-// 	return id, text, err
-// }
-
-// func saveUATDetails(ctx context.Context, tx pgx.Tx, uatID int64, projectID int64, details []UATItemInput, userID int64) error {
-// 	for i, d := range details {
-// 		moduleID, moduleName, err := resolveUATMaster(
-// 			ctx, tx,
-// 			"mst_module",
-// 			"module_id",
-// 			"module_name",
-// 			"project_id",
-// 			projectID,
-// 			d.ModuleID,
-// 			d.ModuleManual,
-// 			userID,
-// 		)
-// 		if err != nil {
-// 			return fmt.Errorf("baris %d module: %w", i+1, err)
-// 		}
-
-// 		featureID, featureName, err := resolveUATMaster(
-// 			ctx, tx,
-// 			"mst_feature",
-// 			"feature_id",
-// 			"feature_name",
-// 			"module_id",
-// 			moduleID,
-// 			d.FeatureID,
-// 			d.FeatureManual,
-// 			userID,
-// 		)
-// 		if err != nil {
-// 			return fmt.Errorf("baris %d feature: %w", i+1, err)
-// 		}
-
-// 		scenarioID, scenarioName, err := resolveUATMaster(
-// 			ctx, tx,
-// 			"mst_test_scenario",
-// 			"scenario_id",
-// 			"scenario_name",
-// 			"feature_id",
-// 			featureID,
-// 			d.ScenarioID,
-// 			d.ScenarioManual,
-// 			userID,
-// 		)
-// 		if err != nil {
-// 			return fmt.Errorf("baris %d scenario: %w", i+1, err)
-// 		}
-
-// 		stepID, stepsText, err := resolveUATStep(
-// 			ctx, tx,
-// 			scenarioID,
-// 			d.StepID,
-// 			d.StepsManual,
-// 			userID,
-// 		)
-// 		if err != nil {
-// 			return fmt.Errorf("baris %d steps: %w", i+1, err)
-// 		}
-
-// 		// Snapshot selalu memakai teks yang diisi user di form.
-// 		if txt := strings.TrimSpace(d.StepsManual); txt != "" {
-// 			stepsText = txt
-// 		}
-
-// 		// module_name_manual sengaja NULL ketika module_id tersedia.
-// 		// Ini mempertahankan constraint chk_detail_module_choice.
-// 		_, err = tx.Exec(ctx, `
-// 			INSERT INTO uat_detail (
-// 				uat_id,
-// 				line_no,
-// 				module_id,
-// 				module_name_manual,
-// 				feature_id,
-// 				feature_name_manual,
-// 				scenario_id,
-// 				scenario_name_snapshot,
-// 				step_id,
-// 				test_steps_snapshot,
-// 				expected_result,
-// 				status,
-// 				remark
-// 			)
-// 			VALUES (
-// 				$1, $2, $3, NULL,
-// 				$4, NULL, $5, $6,
-// 				$7, $8, $9, 'OPEN', $10
-// 			)
-// 		`,
-// 			uatID,
-// 			i+1,
-// 			moduleID,
-// 			featureID,
-// 			scenarioID,
-// 			scenarioName,
-// 			stepID,
-// 			stepsText,
-// 			d.ExpectedResult,
-// 			d.Remark,
-// 		)
-
-// 		_ = moduleName
-// 		_ = featureName
-
-// 		if err != nil {
-// 			return err
-// 		}
-// 	}
-
-// 	return nil
-// }
-
-func resolveUATModule(ctx context.Context, tx pgx.Tx, projectID int64, selectedID *int64, manual string,) (moduleID *int64, manualName *string, err error) {
+func resolveUATModule(ctx context.Context, tx pgx.Tx, projectID int64, selectedID *int64, manual string) (moduleID *int64, manualName *string, err error) {
 	manual = strings.TrimSpace(manual)
 
 	if selectedID != nil {
@@ -522,7 +354,7 @@ func resolveUATModule(ctx context.Context, tx pgx.Tx, projectID int64, selectedI
 	return nil, &manual, nil
 }
 
-func resolveUATFeature(ctx context.Context, tx pgx.Tx, selectedID *int64, manual string, userID int64,) (int64, error) {
+func resolveUATFeature(ctx context.Context, tx pgx.Tx, selectedID *int64, manual string, userID int64) (int64, error) {
 	manual = strings.TrimSpace(manual)
 	var id int64
 
@@ -573,7 +405,7 @@ func resolveUATFeature(ctx context.Context, tx pgx.Tx, selectedID *int64, manual
 	return id, err
 }
 
-func resolveUATScenario(ctx context.Context, tx pgx.Tx, selectedID *int64, manual string, userID int64,) (id int64, name string, isNew bool, err error) {
+func resolveUATScenario(ctx context.Context, tx pgx.Tx, selectedID *int64, manual string, userID int64) (id int64, name string, isNew bool, err error) {
 	manual = strings.TrimSpace(manual)
 
 	if selectedID != nil {
@@ -623,7 +455,7 @@ func resolveUATScenario(ctx context.Context, tx pgx.Tx, selectedID *int64, manua
 	return id, name, true, err
 }
 
-func resolveUATStep(ctx context.Context, tx pgx.Tx, scenarioID int64, selectedID *int64, stepsText string, expectedResult string, userID int64,) (int64, error) {
+func resolveUATStep(ctx context.Context, tx pgx.Tx, scenarioID int64, selectedID *int64, stepsText string, expectedResult string, userID int64) (int64, error) {
 	stepsText = strings.TrimSpace(stepsText)
 	var id int64
 
@@ -802,13 +634,11 @@ func (h *UATController) Create(c *fiber.Ctx) error {
 	}
 	defer tx.Rollback(ctx)
 
-	if err := validateUATHeader(ctx, tx, input); err != nil {
+	if err := validateUATHeader(ctx, tx, input, userID); err != nil {
 		return fiber.NewError(400, err.Error())
 	}
 
-	uatNo, err := nextUATNumber(
-		ctx, tx, input.UATType, input.DocumentDate,
-	)
+	uatNo, err := nextUATNumber(ctx, tx, input.DocumentDate)
 	if err != nil {
 		return fiber.NewError(500, "Gagal membuat nomor UAT")
 	}
@@ -836,7 +666,7 @@ func (h *UATController) Create(c *fiber.Ctx) error {
 		RETURNING uat_id
 	`,
 		uatNo,
-		input.UATType,
+		uatTypeDefault,
 		input.CustomerID,
 		input.ProjectID,
 		input.PICEmployeeID,
@@ -872,6 +702,11 @@ func (h *UATController) Create(c *fiber.Ctx) error {
 }
 
 func (h *UATController) Get(c *fiber.Ctx) error {
+	userID, err := currentUATUserID(c)
+	if err != nil {
+		return err
+	}
+
 	uatID, err := parseUATID(c)
 	if err != nil {
 		return err
@@ -896,6 +731,11 @@ func (h *UATController) Get(c *fiber.Ctx) error {
 		SubmittedBy   *int64 `json:"submitted_by"`
 		SubmittedName string `json:"submitted_by_name"`
 		SubmittedAt   string `json:"submitted_at"`
+		CreatedBy     *int64 `json:"created_by"`
+		CreatedName   string `json:"created_by_name"`
+		// Peran user yang sedang login terhadap dokumen ini
+		IsCreator  bool `json:"is_creator"`
+		IsApprover bool `json:"is_approver"`
 	}
 
 	var header Header
@@ -916,14 +756,25 @@ func (h *UATController) Get(c *fiber.Ctx) error {
 			COALESCE(h.notes, ''),
 			h.submitted_by,
 			COALESCE(su.username, ''),
-			COALESCE(TO_CHAR(h.submitted_at, 'YYYY-MM-DD HH24:MI:SS'), '')
+			COALESCE(TO_CHAR(h.submitted_at, 'YYYY-MM-DD HH24:MI:SS'), ''),
+			h.created_by,
+			COALESCE(cu.username, ''),
+			COALESCE(h.created_by = $2, FALSE),
+			EXISTS (
+				SELECT 1
+				FROM mst_user au
+				WHERE au.user_id = $2
+				  AND au.is_active = TRUE
+				  AND au.employee_id = h.pic_employee_id
+			)
 		FROM uat_header h
 		JOIN mst_customer c ON c.customer_id = h.customer_id
 		JOIN mst_project p ON p.project_id = h.project_id
 		JOIN mst_employee e ON e.employee_id = h.pic_employee_id
 		LEFT JOIN mst_user su ON su.user_id = h.submitted_by
+		LEFT JOIN mst_user cu ON cu.user_id = h.created_by
 		WHERE h.uat_id = $1
-	`, uatID).Scan(
+	`, uatID, userID).Scan(
 		&header.UATID,
 		&header.UATNo,
 		&header.UATType,
@@ -939,6 +790,10 @@ func (h *UATController) Get(c *fiber.Ctx) error {
 		&header.SubmittedBy,
 		&header.SubmittedName,
 		&header.SubmittedAt,
+		&header.CreatedBy,
+		&header.CreatedName,
+		&header.IsCreator,
+		&header.IsApprover,
 	)
 
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -1013,11 +868,17 @@ func (h *UATController) Get(c *fiber.Ctx) error {
 		return fiber.NewError(500, "Gagal membaca detail UAT")
 	}
 
+	signatories, err := listUATSignatories(ctx, h.DB, uatID)
+	if err != nil {
+		return fiber.NewError(500, "Gagal mengambil penandatangan")
+	}
+
 	return c.JSON(fiber.Map{
 		"success": true,
 		"data": fiber.Map{
-			"header":  header,
-			"details": details,
+			"header":      header,
+			"details":     details,
+			"signatories": signatories,
 		},
 	})
 }
@@ -1051,32 +912,20 @@ func (h *UATController) Update(c *fiber.Ctx) error {
 	}
 	defer tx.Rollback(ctx)
 
-	var currentType string
-	var currentStatus string
-
-	err = tx.QueryRow(ctx, `
-		SELECT uat_type, status
-		FROM uat_header
-		WHERE uat_id = $1
-		FOR UPDATE
-	`, uatID).Scan(&currentType, &currentStatus)
-
-	if errors.Is(err, pgx.ErrNoRows) {
-		return fiber.NewError(404, "UAT tidak ditemukan")
-	}
+	acc, err := lockUATAccess(ctx, tx, uatID, userID)
 	if err != nil {
-		return fiber.NewError(500, "Gagal membaca UAT")
+		return err
 	}
 
-	if currentStatus != "DRAFT" {
+	if !acc.IsCreator {
+		return errOnlyCreator("mengedit dokumen ini")
+	}
+
+	if acc.Status != "DRAFT" {
 		return fiber.NewError(409, "Hanya UAT DRAFT yang bisa diedit")
 	}
 
-	if currentType != input.UATType {
-		return fiber.NewError(400, "UAT Type tidak boleh diubah")
-	}
-
-	if err := validateUATHeader(ctx, tx, input); err != nil {
+	if err := validateUATHeader(ctx, tx, input, userID); err != nil {
 		return fiber.NewError(400, err.Error())
 	}
 
@@ -1141,6 +990,11 @@ func (h *UATController) Update(c *fiber.Ctx) error {
 }
 
 func (h *UATController) Delete(c *fiber.Ctx) error {
+	userID, err := currentUATUserID(c)
+	if err != nil {
+		return err
+	}
+
 	uatID, err := parseUATID(c)
 	if err != nil {
 		return err
@@ -1155,23 +1009,16 @@ func (h *UATController) Delete(c *fiber.Ctx) error {
 	}
 	defer tx.Rollback(ctx)
 
-	var status string
-
-	err = tx.QueryRow(ctx, `
-		SELECT status
-		FROM uat_header
-		WHERE uat_id = $1
-		FOR UPDATE
-	`, uatID).Scan(&status)
-
-	if errors.Is(err, pgx.ErrNoRows) {
-		return fiber.NewError(404, "UAT tidak ditemukan")
-	}
+	acc, err := lockUATAccess(ctx, tx, uatID, userID)
 	if err != nil {
-		return fiber.NewError(500, "Gagal membaca UAT")
+		return err
 	}
 
-	if status != "DRAFT" {
+	if !acc.IsCreator {
+		return errOnlyCreator("menghapus dokumen ini")
+	}
+
+	if acc.Status != "DRAFT" {
 		return fiber.NewError(409, "Hanya UAT DRAFT yang bisa dihapus")
 	}
 

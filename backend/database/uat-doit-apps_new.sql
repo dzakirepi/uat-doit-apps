@@ -12,7 +12,7 @@
  Target Server Version : 160003 (160003)
  File Encoding         : 65001
 
- Date: 01/12/2026 10:07:17
+ Date: 03/12/2026 14:53:53
 */
 
 
@@ -197,6 +197,17 @@ CACHE 1;
 -- ----------------------------
 DROP SEQUENCE IF EXISTS "public"."uat_issue_link_issue_link_id_seq";
 CREATE SEQUENCE "public"."uat_issue_link_issue_link_id_seq" 
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1;
+
+-- ----------------------------
+-- Sequence structure for uat_signatory_signatory_id_seq
+-- ----------------------------
+DROP SEQUENCE IF EXISTS "public"."uat_signatory_signatory_id_seq";
+CREATE SEQUENCE "public"."uat_signatory_signatory_id_seq" 
 INCREMENT 1
 MINVALUE  1
 MAXVALUE 9223372036854775807
@@ -454,10 +465,12 @@ INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (15, 25, 'USER_PR
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (16, 25, 'ROLE', 'Master Role', '/user/roles', 'Shield', 2, 'f', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (19, 6, 'STEP', 'Master Test Steps', '/master/step', 'ListOrdered', 5, 'f', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (27, 6, 'FITUR', 'Master Fitur', '/master/fitur', 'ListChecks', 7, 'f', '2026-11-01 20:26:13.92817-08');
-INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (28, NULL, 'MANUAL_BOOKS', 'Manual Book System', '/manual-books', 'ListChecks', 3, 't', '2026-11-16 18:27:15.910191-08');
-INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (24, NULL, 'UAT_REPORT_MAIN', 'UAT Report', '/reports/uat', 'FileText', 4, 't', '2026-10-27 00:35:43.438675-07');
-INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (25, NULL, 'USER_MANAGEMENT', 'User Management', NULL, 'Users', 5, 't', '2026-10-27 00:35:43.438675-07');
-INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (26, NULL, 'LOG_TRAIL', 'Log Trail', '/log-trail', 'History', 6, 't', '2026-10-27 00:35:43.438675-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (28, NULL, 'MANUAL_BOOKS', 'Manual Book System', '/manual-books', 'ListChecks', 4, 't', '2026-11-16 18:27:15.910191-08');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (24, NULL, 'UAT_REPORT_MAIN', 'UAT Report', '/reports/uat', 'FileText', 5, 't', '2026-10-27 00:35:43.438675-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (25, NULL, 'USER_MANAGEMENT', 'User Management', NULL, 'Users', 6, 't', '2026-10-27 00:35:43.438675-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (26, NULL, 'LOG_TRAIL', 'Log Trail', '/log-trail', 'History', 7, 't', '2026-10-27 00:35:43.438675-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (6, NULL, 'MASTER_DATA', 'Master Data', NULL, 'Database', 3, 't', '2026-10-25 20:22:45.29106-07');
+INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (7, NULL, 'UAT_APPROVAL', 'UAT Approval', '/uat/approval', 'CheckCircle', 2, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (23, 6, 'CUSTOMER', 'Master Customer', '/master/customer', 'Building', 1, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (22, 6, 'PROJECT', 'Master Project', '/master/project', 'Folder', 2, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (21, 6, 'MODULE', 'Master Module', '/master/module', 'Boxes', 3, 't', '2026-10-25 20:22:45.29106-07');
@@ -466,7 +479,6 @@ INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (2, NULL, 'UAT_MA
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (3, NULL, 'TEST_MANAGEMENT', 'Test Management', NULL, 'ListChecks', 3, 'f', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (4, NULL, 'ISSUE_MANAGEMENT', 'Issue Management', NULL, 'Bug', 4, 'f', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (5, NULL, 'REPORTS', 'Reports', NULL, 'FileText', 5, 'f', '2026-10-25 20:22:45.29106-07');
-INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (7, 2, 'UAT_APPROVAL', 'UAT Approval', '/uat/approval', 'CheckCircle', 4, 'f', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (8, 2, 'EXTERNAL_UAT', 'External UAT', '/uat/external', 'ClipboardCheck', 3, 'f', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (9, 2, 'INTERNAL_UAT', 'Internal UAT', '/uat/internal', 'ClipboardCheck', 2, 'f', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (10, 2, 'UAT_LIST', 'UAT List', '/uat/list', 'List', 1, 'f', '2026-10-25 20:22:45.29106-07');
@@ -474,7 +486,6 @@ INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (11, 3, 'TEST_RES
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (12, 3, 'TEST_CASE', 'Test Case', '/test/case', 'ListChecks', 1, 'f', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (13, 4, 'ISSUE_INTEGRATION', 'Issue Integration', '/issue/integration', 'Bug', 1, 'f', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (1, NULL, 'DASHBOARD', 'Dashboard', '/dashboard', 'LayoutDashboard', 1, 't', '2026-10-25 20:22:45.29106-07');
-INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (6, NULL, 'MASTER_DATA', 'Master Data', NULL, 'Database', 2, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (20, 6, 'SCENARIO', 'Master Test Scenario', '/master/scenario', 'ListChecks', 4, 't', '2026-10-25 20:22:45.29106-07');
 INSERT INTO "public"."mst_menu" OVERRIDING SYSTEM VALUE VALUES (18, 6, 'EMPLOYEE', 'Master Employee', '/master/employee', 'Users', 6, 't', '2026-10-25 20:22:45.29106-07');
 
@@ -605,7 +616,6 @@ INSERT INTO "public"."mst_role_menu" VALUES (2, 2, 't', 'f', 'f', 'f', 'f', 'f',
 INSERT INTO "public"."mst_role_menu" VALUES (2, 3, 't', 'f', 'f', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (2, 4, 't', 'f', 'f', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (2, 5, 't', 'f', 'f', 'f', 'f', 'f', 'f');
-INSERT INTO "public"."mst_role_menu" VALUES (2, 7, 't', 'f', 'f', 'f', 't', 't', 't');
 INSERT INTO "public"."mst_role_menu" VALUES (2, 8, 't', 't', 't', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (2, 9, 't', 't', 't', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (2, 10, 't', 't', 't', 'f', 'f', 'f', 'f');
@@ -660,6 +670,9 @@ INSERT INTO "public"."mst_role_menu" VALUES (1, 16, 't', 'f', 'f', 'f', 'f', 'f'
 INSERT INTO "public"."mst_role_menu" VALUES (1, 15, 't', 'f', 'f', 'f', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (2, 16, 't', 't', 't', 't', 'f', 'f', 'f');
 INSERT INTO "public"."mst_role_menu" VALUES (2, 26, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (2, 7, 't', 'f', 'f', 'f', 't', 't', 't');
+INSERT INTO "public"."mst_role_menu" VALUES (3, 7, 't', 'f', 'f', 'f', 'f', 'f', 'f');
+INSERT INTO "public"."mst_role_menu" VALUES (1, 7, 't', 'f', 'f', 'f', 'f', 'f', 'f');
 
 -- ----------------------------
 -- Table structure for mst_test_scenario
@@ -796,12 +809,12 @@ INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (9, 14, 2, 'adi',
 INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (10, 7, 2, 'gingin', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
 INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (11, 6, 2, 'irsyad', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
 INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (18, 16, 1, 'nesa', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', NULL, '2026-10-25 20:29:14.852914-07', '2026-10-25 20:29:14.852914-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (8, 1, 3, 'repi', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-12-02 23:17:58.523133-08', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (14, 2, 2, 'rangga', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-12-02 23:52:40.467729-08', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
 INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (17, 15, 1, 'andini', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-10-28 00:02:26.88441-07', '2026-10-25 20:29:05.917378-07', '2026-10-28 19:58:05.878993-07', 'f', NULL, 8);
 INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (13, 4, 2, 'reza', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-11-25 01:35:09.381351-08', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (4, 10, 1, 'athar', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-11-27 00:08:05.413558-08', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (14, 2, 2, 'rangga', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-11-27 00:11:23.381739-08', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
 INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (12, 5, 2, 'ricky', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-11-27 00:14:13.227783-08', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
-INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (8, 1, 3, 'repi', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-11-28 05:01:59.898055-08', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
+INSERT INTO "public"."mst_user" OVERRIDING SYSTEM VALUE VALUES (4, 10, 1, 'athar', '$2a$10$V2KT7wC4.e4GJC3qxmW8qeZga8Ku/48UoILgKUOuA0WH1VMjYZt7K', 't', '2026-12-02 19:58:30.002866-08', '2026-10-25 20:26:55.609308-07', '2026-10-25 20:26:55.609308-07', 'f', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_document_counter
@@ -845,6 +858,10 @@ INSERT INTO "public"."uat_approval" OVERRIDING SYSTEM VALUE VALUES (1, 2, 'SUBMI
 INSERT INTO "public"."uat_approval" OVERRIDING SYSTEM VALUE VALUES (2, 2, 'APPROVED', 13, '-', '2026-11-25 01:49:51.875691-08');
 INSERT INTO "public"."uat_approval" OVERRIDING SYSTEM VALUE VALUES (3, 3, 'SUBMITTED', 14, 'aku sayang athar', '2026-11-27 00:13:40.733895-08');
 INSERT INTO "public"."uat_approval" OVERRIDING SYSTEM VALUE VALUES (4, 3, 'APPROVED', 12, 'aku sayang athar', '2026-11-27 00:14:37.741988-08');
+INSERT INTO "public"."uat_approval" OVERRIDING SYSTEM VALUE VALUES (5, 4, 'SUBMITTED', 4, NULL, '2026-12-02 23:17:27.581616-08');
+INSERT INTO "public"."uat_approval" OVERRIDING SYSTEM VALUE VALUES (6, 4, 'APPROVED', 8, NULL, '2026-12-02 23:18:13.467278-08');
+INSERT INTO "public"."uat_approval" OVERRIDING SYSTEM VALUE VALUES (7, 5, 'SUBMITTED', 8, NULL, '2026-12-02 23:52:28.844184-08');
+INSERT INTO "public"."uat_approval" OVERRIDING SYSTEM VALUE VALUES (8, 5, 'APPROVED', 14, NULL, '2026-12-02 23:52:50.878591-08');
 
 -- ----------------------------
 -- Table structure for uat_detail
@@ -884,6 +901,8 @@ CACHE 1
 INSERT INTO "public"."uat_detail" OVERRIDING SYSTEM VALUE VALUES (1, 2, 1, 8, NULL, 1, 'Isi selain email/username/nik', 'Tambahin Field', 'Bisa menambahkan Data Dengan aman tampa error', '2026-11-25 01:23:19.789823-08', '2026-11-25 01:33:11.666799-08', 23, NULL, 'CLOSED', 14, '2026-11-25', '-', 1);
 INSERT INTO "public"."uat_detail" OVERRIDING SYSTEM VALUE VALUES (2, 3, 1, 8, NULL, 1, 'Isi selain email/username/nik', 'Tambahin Field', 'Bisa menambahkan Data Dengan aman tampa error', '2026-11-27 00:10:55.393539-08', '2026-11-27 00:12:13.776355-08', 13, NULL, 'CLOSED', 14, '2026-11-27', '-', 1);
 INSERT INTO "public"."uat_detail" OVERRIDING SYSTEM VALUE VALUES (3, 3, 2, 9, NULL, 17, 'Pastikan nomor dokumen tidak duplikat', 'Periksa apakah nomor dokumen baru berbeda dari nomor yang sudah digunakan.', 'Okeee', '2026-11-27 00:10:55.393539-08', '2026-11-27 00:13:29.424976-08', 4, NULL, 'CLOSED', 14, '2026-11-27', 'kontol', 4);
+INSERT INTO "public"."uat_detail" OVERRIDING SYSTEM VALUE VALUES (4, 4, 1, 9, NULL, 1, 'Isi selain email/username/nik', 'Tambahin Field', 'Bisa menambahkan Data Dengan aman tampa error', '2026-12-02 23:17:05.14835-08', '2026-12-02 23:17:20.29212-08', 2, NULL, 'CLOSED', 4, '2026-12-02', NULL, 1);
+INSERT INTO "public"."uat_detail" OVERRIDING SYSTEM VALUE VALUES (5, 5, 1, 9, NULL, 5, 'Pastikan data berhasil disimpan dan di tampilkan sesuai input', 'Tambahkan data baru dan periksa apakah data berhasil tersimpan sesuai input.', NULL, '2026-12-02 23:40:58.302309-08', '2026-12-02 23:52:20.45341-08', 2, NULL, 'CLOSED', 8, '2026-12-02', NULL, 12);
 
 -- ----------------------------
 -- Table structure for uat_header
@@ -920,6 +939,8 @@ CACHE 1
 -- ----------------------------
 INSERT INTO "public"."uat_header" OVERRIDING SYSTEM VALUE VALUES (2, 'IUAT-2026-000001', 'INTERNAL', NULL, 1, 1, 10, '2026-11-25', 'APPROVED', '', 8, 13, '2026-11-25 01:23:19.789823-08', '2026-11-25 01:49:51.875691-08', 14, '2026-11-25 01:33:18.203821');
 INSERT INTO "public"."uat_header" OVERRIDING SYSTEM VALUE VALUES (3, 'IUAT-2026-000002', 'INTERNAL', NULL, 1, 1, 10, '2026-11-27', 'APPROVED', '', 4, 12, '2026-11-27 00:10:55.393539-08', '2026-11-27 00:14:37.741988-08', 14, '2026-11-27 00:13:40.733895');
+INSERT INTO "public"."uat_header" OVERRIDING SYSTEM VALUE VALUES (4, 'IUAT-2026-000003', 'INTERNAL', NULL, 1, 1, 1, '2026-12-03', 'APPROVED', '', 4, 8, '2026-12-02 23:17:05.14835-08', '2026-12-02 23:18:13.467278-08', 4, '2026-12-02 23:17:27.581616');
+INSERT INTO "public"."uat_header" OVERRIDING SYSTEM VALUE VALUES (5, 'UAT-2026-000001', 'UAT', NULL, 1, 1, 2, '2026-12-03', 'APPROVED', '', 8, 14, '2026-12-02 23:40:58.302309-08', '2026-12-02 23:52:50.878591-08', 8, '2026-12-02 23:52:28.844184');
 
 -- ----------------------------
 -- Table structure for uat_issue_link
@@ -960,7 +981,34 @@ CREATE TABLE "public"."uat_number_counter" (
 -- ----------------------------
 -- Records of uat_number_counter
 -- ----------------------------
-INSERT INTO "public"."uat_number_counter" VALUES ('INTERNAL', 2026, 2);
+INSERT INTO "public"."uat_number_counter" VALUES ('INTERNAL', 2026, 3);
+INSERT INTO "public"."uat_number_counter" VALUES ('UAT', 2026, 1);
+
+-- ----------------------------
+-- Table structure for uat_signatory
+-- ----------------------------
+DROP TABLE IF EXISTS "public"."uat_signatory";
+CREATE TABLE "public"."uat_signatory" (
+  "signatory_id" int8 NOT NULL GENERATED BY DEFAULT AS IDENTITY (
+INCREMENT 1
+MINVALUE  1
+MAXVALUE 9223372036854775807
+START 1
+CACHE 1
+),
+  "uat_id" int8 NOT NULL,
+  "signatory_name" varchar(150) COLLATE "pg_catalog"."default" NOT NULL,
+  "signatory_position" varchar(150) COLLATE "pg_catalog"."default" NOT NULL,
+  "sort_order" int4 NOT NULL DEFAULT 1,
+  "created_by" int8,
+  "created_at" timestamptz(6) NOT NULL DEFAULT now()
+)
+;
+
+-- ----------------------------
+-- Records of uat_signatory
+-- ----------------------------
+INSERT INTO "public"."uat_signatory" VALUES (1, 5, 'Suris', 'Anggota', 1, 8, '2026-12-02 23:41:31.046098-08');
 
 -- ----------------------------
 -- Table structure for uat_test_evidence
@@ -1018,6 +1066,8 @@ INSERT INTO "public"."uat_test_execution" OVERRIDING SYSTEM VALUE VALUES (1, 1, 
 INSERT INTO "public"."uat_test_execution" OVERRIDING SYSTEM VALUE VALUES (2, 2, 1, 'PASS', 2, '2026-11-27', '-', 14, '2026-11-27 00:12:13.776355-08');
 INSERT INTO "public"."uat_test_execution" OVERRIDING SYSTEM VALUE VALUES (3, 3, 1, 'FAIL', 2, '2026-11-27', 'kontol', 14, '2026-11-27 00:12:24.026604-08');
 INSERT INTO "public"."uat_test_execution" OVERRIDING SYSTEM VALUE VALUES (4, 3, 2, 'PASS', 2, '2026-11-27', 'kontol', 14, '2026-11-27 00:13:29.424976-08');
+INSERT INTO "public"."uat_test_execution" OVERRIDING SYSTEM VALUE VALUES (5, 4, 1, 'PASS', 10, '2026-12-02', NULL, 4, '2026-12-02 23:17:20.29212-08');
+INSERT INTO "public"."uat_test_execution" OVERRIDING SYSTEM VALUE VALUES (6, 5, 1, 'PASS', 1, '2026-12-02', NULL, 8, '2026-12-02 23:52:20.45341-08');
 
 -- ----------------------------
 -- Alter sequences owned by
@@ -1115,21 +1165,21 @@ SELECT setval('"public"."mst_user_user_id_seq"', 18, true);
 -- ----------------------------
 ALTER SEQUENCE "public"."uat_approval_approval_id_seq"
 OWNED BY "public"."uat_approval"."approval_id";
-SELECT setval('"public"."uat_approval_approval_id_seq"', 4, true);
+SELECT setval('"public"."uat_approval_approval_id_seq"', 8, true);
 
 -- ----------------------------
 -- Alter sequences owned by
 -- ----------------------------
 ALTER SEQUENCE "public"."uat_detail_detail_id_seq"
 OWNED BY "public"."uat_detail"."detail_id";
-SELECT setval('"public"."uat_detail_detail_id_seq"', 3, true);
+SELECT setval('"public"."uat_detail_detail_id_seq"', 5, true);
 
 -- ----------------------------
 -- Alter sequences owned by
 -- ----------------------------
 ALTER SEQUENCE "public"."uat_header_uat_id_seq"
 OWNED BY "public"."uat_header"."uat_id";
-SELECT setval('"public"."uat_header_uat_id_seq"', 3, true);
+SELECT setval('"public"."uat_header_uat_id_seq"', 5, true);
 
 -- ----------------------------
 -- Alter sequences owned by
@@ -1137,6 +1187,13 @@ SELECT setval('"public"."uat_header_uat_id_seq"', 3, true);
 ALTER SEQUENCE "public"."uat_issue_link_issue_link_id_seq"
 OWNED BY "public"."uat_issue_link"."issue_link_id";
 SELECT setval('"public"."uat_issue_link_issue_link_id_seq"', 1, false);
+
+-- ----------------------------
+-- Alter sequences owned by
+-- ----------------------------
+ALTER SEQUENCE "public"."uat_signatory_signatory_id_seq"
+OWNED BY "public"."uat_signatory"."signatory_id";
+SELECT setval('"public"."uat_signatory_signatory_id_seq"', 1, true);
 
 -- ----------------------------
 -- Alter sequences owned by
@@ -1150,7 +1207,7 @@ SELECT setval('"public"."uat_test_evidence_evidence_id_seq"', 1, false);
 -- ----------------------------
 ALTER SEQUENCE "public"."uat_test_execution_execution_id_seq"
 OWNED BY "public"."uat_test_execution"."execution_id";
-SELECT setval('"public"."uat_test_execution_execution_id_seq"', 4, true);
+SELECT setval('"public"."uat_test_execution_execution_id_seq"', 6, true);
 
 -- ----------------------------
 -- Auto increment value for manual_book
@@ -1466,7 +1523,7 @@ ALTER TABLE "public"."sys_document_counter" ADD CONSTRAINT "sys_document_counter
 -- ----------------------------
 -- Auto increment value for uat_approval
 -- ----------------------------
-SELECT setval('"public"."uat_approval_approval_id_seq"', 4, true);
+SELECT setval('"public"."uat_approval_approval_id_seq"', 8, true);
 
 -- ----------------------------
 -- Indexes structure for table uat_approval
@@ -1493,7 +1550,7 @@ ALTER TABLE "public"."uat_approval" ADD CONSTRAINT "uat_approval_pkey" PRIMARY K
 -- ----------------------------
 -- Auto increment value for uat_detail
 -- ----------------------------
-SELECT setval('"public"."uat_detail_detail_id_seq"', 3, true);
+SELECT setval('"public"."uat_detail_detail_id_seq"', 5, true);
 
 -- ----------------------------
 -- Indexes structure for table uat_detail
@@ -1522,7 +1579,7 @@ ALTER TABLE "public"."uat_detail" ADD CONSTRAINT "uat_detail_pkey" PRIMARY KEY (
 -- ----------------------------
 -- Auto increment value for uat_header
 -- ----------------------------
-SELECT setval('"public"."uat_header_uat_id_seq"', 3, true);
+SELECT setval('"public"."uat_header_uat_id_seq"', 5, true);
 
 -- ----------------------------
 -- Indexes structure for table uat_header
@@ -1549,10 +1606,9 @@ ALTER TABLE "public"."uat_header" ADD CONSTRAINT "uat_header_uat_no_key" UNIQUE 
 -- ----------------------------
 -- Checks structure for table uat_header
 -- ----------------------------
-ALTER TABLE "public"."uat_header" ADD CONSTRAINT "chk_source_not_self" CHECK (source_uat_id IS NULL OR source_uat_id <> uat_id);
-ALTER TABLE "public"."uat_header" ADD CONSTRAINT "uat_header_uat_type_check" CHECK (uat_type::text = ANY (ARRAY['INTERNAL'::character varying, 'EXTERNAL'::character varying]::text[]));
 ALTER TABLE "public"."uat_header" ADD CONSTRAINT "chk_uat_header_status" CHECK (status::text = ANY (ARRAY['DRAFT'::character varying, 'IN_PROGRESS'::character varying, 'WAITING_APPROVAL'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'REVISION_REQUESTED'::character varying]::text[]));
-ALTER TABLE "public"."uat_header" ADD CONSTRAINT "chk_source_only_external" CHECK (uat_type::text = 'EXTERNAL'::text OR source_uat_id IS NULL);
+ALTER TABLE "public"."uat_header" ADD CONSTRAINT "chk_source_not_self" CHECK (source_uat_id IS NULL OR source_uat_id <> uat_id);
+ALTER TABLE "public"."uat_header" ADD CONSTRAINT "chk_uat_header_type" CHECK (uat_type::text = ANY (ARRAY['INTERNAL'::character varying, 'EXTERNAL'::character varying, 'UAT'::character varying]::text[]));
 
 -- ----------------------------
 -- Primary Key structure for table uat_header
@@ -1577,12 +1633,31 @@ ALTER TABLE "public"."uat_issue_link" ADD CONSTRAINT "uat_issue_link_pkey" PRIMA
 -- ----------------------------
 -- Checks structure for table uat_number_counter
 -- ----------------------------
-ALTER TABLE "public"."uat_number_counter" ADD CONSTRAINT "chk_uat_number_counter_type" CHECK (uat_type::text = ANY (ARRAY['INTERNAL'::character varying, 'EXTERNAL'::character varying]::text[]));
+ALTER TABLE "public"."uat_number_counter" ADD CONSTRAINT "chk_uat_number_counter_type" CHECK (uat_type::text = ANY (ARRAY['INTERNAL'::character varying, 'EXTERNAL'::character varying, 'UAT'::character varying]::text[]));
 
 -- ----------------------------
 -- Primary Key structure for table uat_number_counter
 -- ----------------------------
 ALTER TABLE "public"."uat_number_counter" ADD CONSTRAINT "pk_uat_number_counter" PRIMARY KEY ("uat_type", "year_number");
+
+-- ----------------------------
+-- Auto increment value for uat_signatory
+-- ----------------------------
+SELECT setval('"public"."uat_signatory_signatory_id_seq"', 1, true);
+
+-- ----------------------------
+-- Indexes structure for table uat_signatory
+-- ----------------------------
+CREATE INDEX "idx_uat_signatory_uat" ON "public"."uat_signatory" USING btree (
+  "uat_id" "pg_catalog"."int8_ops" ASC NULLS LAST,
+  "sort_order" "pg_catalog"."int4_ops" ASC NULLS LAST,
+  "signatory_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+);
+
+-- ----------------------------
+-- Primary Key structure for table uat_signatory
+-- ----------------------------
+ALTER TABLE "public"."uat_signatory" ADD CONSTRAINT "uat_signatory_pkey" PRIMARY KEY ("signatory_id");
 
 -- ----------------------------
 -- Auto increment value for uat_test_evidence
@@ -1602,7 +1677,7 @@ ALTER TABLE "public"."uat_test_evidence" ADD CONSTRAINT "uat_test_evidence_pkey"
 -- ----------------------------
 -- Auto increment value for uat_test_execution
 -- ----------------------------
-SELECT setval('"public"."uat_test_execution_execution_id_seq"', 4, true);
+SELECT setval('"public"."uat_test_execution_execution_id_seq"', 6, true);
 
 -- ----------------------------
 -- Indexes structure for table uat_test_execution
@@ -1719,6 +1794,12 @@ ALTER TABLE "public"."uat_header" ADD CONSTRAINT "uat_header_updated_by_fkey" FO
 -- ----------------------------
 ALTER TABLE "public"."uat_issue_link" ADD CONSTRAINT "uat_issue_link_execution_id_fkey" FOREIGN KEY ("execution_id") REFERENCES "public"."uat_test_execution" ("execution_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 ALTER TABLE "public"."uat_issue_link" ADD CONSTRAINT "uat_issue_link_linked_by_fkey" FOREIGN KEY ("linked_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+-- ----------------------------
+-- Foreign Keys structure for table uat_signatory
+-- ----------------------------
+ALTER TABLE "public"."uat_signatory" ADD CONSTRAINT "uat_signatory_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."mst_user" ("user_id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+ALTER TABLE "public"."uat_signatory" ADD CONSTRAINT "uat_signatory_uat_id_fkey" FOREIGN KEY ("uat_id") REFERENCES "public"."uat_header" ("uat_id") ON DELETE CASCADE ON UPDATE NO ACTION;
 
 -- ----------------------------
 -- Foreign Keys structure for table uat_test_evidence

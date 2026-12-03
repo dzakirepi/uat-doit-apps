@@ -1,14 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Activity,
   ArrowUpRight,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
-  FileCheck2,
-  FileText,
   FolderKanban,
   Plus,
   RefreshCw,
@@ -136,7 +133,6 @@ export default function Dashboard() {
   // FILTER
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
-  const [uatType, setUatType] = useState('')
   const [uatStatus, setUatStatus] = useState('')
 
   // PAGINATION
@@ -146,10 +142,7 @@ export default function Dashboard() {
   // UI
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [showCreateMenu, setShowCreateMenu] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
-
-  const dropdownRef = useRef(null)
 
   // ============================================
   // FETCH DASHBOARD
@@ -164,7 +157,6 @@ export default function Dashboard() {
         page: String(page),
         limit: String(limit),
         search,
-        type: uatType,
         status: uatStatus,
       })
 
@@ -218,7 +210,7 @@ export default function Dashboard() {
         setLoading(false)
       }
     }
-  }, [page, search, uatType, uatStatus])
+  }, [page, search, uatStatus])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -227,27 +219,6 @@ export default function Dashboard() {
 
     return () => controller.abort()
   }, [fetchDashboard, refreshKey])
-
-  // ============================================
-  // CLOSE DROPDOWN ON OUTSIDE CLICK
-  // ============================================
-
-  useEffect(() => {
-    function handleOutsideClick(event) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target)
-      ) {
-        setShowCreateMenu(false)
-      }
-    }
-
-    document.addEventListener('mousedown', handleOutsideClick)
-
-    return () => {
-      document.removeEventListener('mousedown', handleOutsideClick)
-    }
-  }, [])
 
   // ============================================
   // SEARCH
@@ -299,20 +270,6 @@ export default function Dashboard() {
       color: 'bg-emerald-50 text-emerald-600',
       description: 'Project Approved dan seluruh test case Pass',
     },
-    {
-      title: 'Internal UAT',
-      value: formatNumber(summary?.internal_uat),
-      icon: FileCheck2,
-      color: 'bg-orange-50 text-orange-600',
-      description: 'Dokumen pengujian internal',
-    },
-    {
-      title: 'External UAT',
-      value: formatNumber(summary?.external_uat),
-      icon: FileText,
-      color: 'bg-rose-50 text-rose-600',
-      description: 'Dokumen pengujian eksternal',
-    },
   ]
 
   const totalPages = Math.max(
@@ -355,92 +312,19 @@ export default function Dashboard() {
 
         {/* CREATE UAT */}
 
-        <div ref={dropdownRef} className="relative">
-
-          <button
-            type="button"
-            onClick={() => setShowCreateMenu((prev) => !prev)}
-            aria-expanded={showCreateMenu}
-            className="
-              inline-flex items-center gap-2
-              rounded-xl bg-rose-600 px-4 py-3
-              text-sm font-semibold text-white
-              shadow-sm transition hover:bg-rose-700
-            "
-          >
-            <Plus size={18} />
-
-            Create UAT
-
-            <ChevronDown
-              size={16}
-              className={`transition-transform ${
-                showCreateMenu ? 'rotate-180' : ''
-              }`}
-            />
-          </button>
-
-          {showCreateMenu && (
-            <div
-              className="
-                absolute right-0 z-30 mt-2 w-60
-                overflow-hidden rounded-xl border border-slate-200
-                bg-white p-2 shadow-xl
-              "
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  setShowCreateMenu(false)
-                  navigate('/uat/internal/create')
-                }}
-                className="
-                  flex w-full items-center gap-3
-                  rounded-lg px-3 py-3 text-left
-                  text-sm hover:bg-slate-50
-                "
-              >
-                <FileCheck2 size={18} className="text-blue-600" />
-
-                <div>
-                  <p className="font-semibold text-slate-700">
-                    Internal UAT
-                  </p>
-
-                  <p className="text-xs text-slate-400">
-                    Pengujian internal
-                  </p>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowCreateMenu(false)
-                  navigate('/uat/external/create')
-                }}
-                className="
-                  flex w-full items-center gap-3
-                  rounded-lg px-3 py-3 text-left
-                  text-sm hover:bg-slate-50
-                "
-              >
-                <FileText size={18} className="text-rose-600" />
-
-                <div>
-                  <p className="font-semibold text-slate-700">
-                    External UAT
-                  </p>
-
-                  <p className="text-xs text-slate-400">
-                    Pengujian bersama customer
-                  </p>
-                </div>
-              </button>
-            </div>
-          )}
-
-        </div>
+        <button
+          type="button"
+          onClick={() => navigate('/uat/create')}
+          className="
+            inline-flex items-center gap-2
+            rounded-xl bg-rose-600 px-4 py-3
+            text-sm font-semibold text-white
+            shadow-sm transition hover:bg-rose-700
+          "
+        >
+          <Plus size={18} />
+          Create UAT
+        </button>
       </div>
 
       {/* ========================================
@@ -473,7 +357,7 @@ export default function Dashboard() {
           SUMMARY CARDS
       ======================================== */}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
 
         {cards.map((card) => (
           <StatisticCard
@@ -510,7 +394,7 @@ export default function Dashboard() {
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              Daftar dokumen Internal dan External UAT
+              Daftar dokumen User Acceptance Test
             </p>
           </div>
 
@@ -561,23 +445,6 @@ export default function Dashboard() {
           </form>
 
           <select
-            value={uatType}
-            onChange={(e) => {
-              setPage(1)
-              setUatType(e.target.value)
-            }}
-            className="
-              rounded-xl border border-slate-200
-              bg-white px-4 py-3 text-sm text-slate-600
-              outline-none focus:border-rose-400
-            "
-          >
-            <option value="">All Types</option>
-            <option value="INTERNAL">Internal UAT</option>
-            <option value="EXTERNAL">External UAT</option>
-          </select>
-
-          <select
             value={uatStatus}
             onChange={(e) => {
               setPage(1)
@@ -604,7 +471,7 @@ export default function Dashboard() {
 
         <div className="overflow-x-auto">
 
-          <table className="w-full min-w-[1100px] text-left text-sm">
+          <table className="w-full min-w-[1000px] text-left text-sm">
 
             <thead className="bg-slate-50">
               <tr className="text-xs uppercase tracking-wide text-slate-500">
@@ -613,7 +480,6 @@ export default function Dashboard() {
                 <th className="px-5 py-4">UAT No</th>
                 <th className="px-5 py-4">Customer</th>
                 <th className="px-5 py-4">Project</th>
-                <th className="px-5 py-4">Type</th>
                 <th className="px-5 py-4">PIC</th>
                 <th className="px-5 py-4">Date</th>
                 <th className="px-5 py-4">Progress</th>
@@ -628,7 +494,7 @@ export default function Dashboard() {
               {loading && (
                 <tr>
                   <td
-                    colSpan={10}
+                    colSpan={9}
                     className="px-5 py-14 text-center text-slate-400"
                   >
                     Mengambil data UAT...
@@ -638,7 +504,7 @@ export default function Dashboard() {
 
               {!loading && !error && uatList.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="px-5 py-16 text-center">
+                  <td colSpan={9} className="px-5 py-16 text-center">
 
                     <div className="flex flex-col items-center">
                       <div
@@ -685,20 +551,6 @@ export default function Dashboard() {
 
                   <td className="px-5 py-4 text-slate-600">
                     {item.project_name}
-                  </td>
-
-                  <td className="px-5 py-4">
-
-                    <span
-                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                        item.uat_type === 'INTERNAL'
-                          ? 'bg-blue-50 text-blue-700'
-                          : 'bg-rose-50 text-rose-700'
-                      }`}
-                    >
-                      {item.uat_type}
-                    </span>
-
                   </td>
 
                   <td className="px-5 py-4 text-slate-600">
